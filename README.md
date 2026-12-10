@@ -1,5 +1,13 @@
 # ✝ Holy Word
 
+## 📲 Links
+
+| | |
+|---|---|
+| **Descarregar a app Android (APK)** | **[HolyWord.apk](https://github.com/machama90/holy-word/releases/latest/download/HolyWord.apk)**: aponta sempre para a versão mais recente |
+| **Versão web** (iPhone, computador) | **[machama90.github.io/holy-word](https://machama90.github.io/holy-word/)** |
+| **Todas as versões** | [github.com/machama90/holy-word/releases](https://github.com/machama90/holy-word/releases) |
+
 App bíblica pessoal: mensagens de **bom dia, boa tarde e boa noite** com versículos, um **devocional diário** (passagem, explicação clara e oração), **35 histórias bíblicas completas**, a **Bíblia completa** offline e um **calendário com os feriados de Moçambique**.
 
 ## O que tem
