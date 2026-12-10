@@ -1,0 +1,80 @@
+// Service worker do Holy Word: funciona offline e mostra as mensagens diárias em segundo plano (quando o navegador permite).
+const VERSION = "holyword-v3";
+const SHELL = [
+  "./", "index.html", "styles.css", "manifest.webmanifest",
+  "js/books.js", "js/holidays.js", "js/content.js", "js/stories.js", "js/app.js",
+  "data/bible.json",
+  "icons/icon-192.png", "icons/icon-512.png", "icons/badge-96.png", "icons/favicon-64.png", "icons/apple-touch-icon.png"
+];
+const STATE_CACHE = "life-state";
+const stateUrl = () => new URL("./__schedule", self.registration.scope).href;
+
+self.addEventListener("install", (e) => {
+  e.waitUntil(caches.open(VERSION).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()));
+});
+
+self.addEventListener("activate", (e) => {
+  e.waitUntil((async () => {
+    for (const k of await caches.keys()) if (k !== VERSION && k !== STATE_CACHE) await caches.delete(k);
+    await self.clients.claim();
+  })());
+});
+
+self.addEventListener("fetch", (e) => {
+  const req = e.request;
+  if (req.method !== "GET" || new URL(req.url).origin !== location.origin) return;
+  e.respondWith((async () => {
+    const cached = await caches.match(req, { ignoreSearch: true });
+    const network = fetch(req).then(async (res) => {
+      if (res && res.ok) (await caches.open(VERSION)).put(req, res.clone());
+      return res;
+    }).catch(() => null);
+    if (cached) { e.waitUntil(network); return cached; }
+    const res = await network;
+    return res || (await caches.match("index.html")) || Response.error();
+  })());
+});
+
+async function showDue() {
+  const cache = await caches.open(STATE_CACHE);
+  const res = await cache.match(stateUrl());
+  if (!res) return;
+  const state = await res.json();
+  const now = Date.now();
+  state.shown = state.shown || [];
+  let changed = false;
+  for (const it of state.items || []) {
+    if (it.at <= now && it.at > now - 3 * 3600 * 1000 && !state.shown.includes(it.id)) {
+      await self.registration.showNotification(it.title, {
+        body: it.largeBody || it.body,
+        icon: "icons/icon-192.png",
+        badge: "icons/badge-96.png",
+        tag: "life-" + it.id,
+        data: { url: "./#/hoje" }
+      });
+      state.shown.push(it.id);
+      changed = true;
+    }
+  }
+  if (changed) await cache.put(stateUrl(), new Response(JSON.stringify(state), { headers: { "Content-Type": "application/json" } }));
+}
+
+self.addEventListener("periodicsync", (e) => {
+  if (e.tag === "life-daily") e.waitUntil(showDue());
+});
+
+self.addEventListener("message", (e) => {
+  if (e.data === "check-due") e.waitUntil(showDue());
+});
+
+self.addEventListener("notificationclick", (e) => {
+  e.notification.close();
+  const url = new URL((e.notification.data && e.notification.data.url) || "./#/hoje", self.registration.scope).href;
+  e.waitUntil((async () => {
+    const all = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
+    for (const c of all) {
+      if ("focus" in c) { await c.focus(); if ("navigate" in c) c.navigate(url).catch(() => {}); return; }
+    }
+    await self.clients.openWindow(url);
+  })());
+});

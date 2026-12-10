@@ -1,0 +1,15 @@
+{
+  "appId": "com.holyword.app",
+  "appName": "Holy Word",
+  "webDir": "www",
+  "backgroundColor": "#0B1236",
+  "android": {
+    "adjustMarginsForEdgeToEdge": "auto"
+  },
+  "plugins": {
+    "LocalNotifications": {
+      "smallIcon": "ic_stat_life",
+      "iconColor": "#E8B04B"
+    }
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "name": "Holy Word",
+  "short_name": "Holy Word",
+  "description": "Versículos diários, devocionais com explicação e oração, histórias bíblicas, Bíblia completa e calendário de Moçambique.",
+  "lang": "pt",
+  "start_url": "./#/hoje",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0B1236",
+  "theme_color": "#0B1236",
+  "categories": ["books", "lifestyle", "education"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

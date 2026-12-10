@@ -1,0 +1,28 @@
+{
+  "name": "holy-word",
+  "version": "1.2.0",
+  "private": true,
+  "description": "Holy Word: versículos diários, devocionais, histórias bíblicas, Bíblia completa e calendário de Moçambique.",
+  "scripts": {
+    "check": "node --check www/js/app.js && node --check www/js/content.js && node --check www/js/stories.js && node --check www/js/holidays.js && node --check www/js/books.js && node --check www/sw.js",
+    "prepare-web": "node -e \"require('fs').copyFileSync('node_modules/@capacitor/core/dist/capacitor.js','www/capacitor.js')\"",
+    "android:add": "cap add android",
+    "android:assets": "capacitor-assets generate --android --iconBackgroundColor \"#0B1236\" --iconBackgroundColorDark \"#0B1236\" --splashBackgroundColor \"#0B1236\" --splashBackgroundColorDark \"#0B1236\"",
+    "android:sync": "npm run prepare-web && cap sync android",
+    "android:open": "cap open android"
+  },
+  "dependencies": {
+    "@capacitor-community/text-to-speech": "^6.0.0",
+    "@capacitor/android": "^7.0.0",
+    "@capacitor/app": "^7.0.0",
+    "@capacitor/core": "^7.0.0",
+    "@capacitor/filesystem": "^7.0.0",
+    "@capacitor/local-notifications": "^7.0.0",
+    "@capacitor/preferences": "^7.0.0",
+    "@capacitor/share": "^7.0.0"
+  },
+  "devDependencies": {
+    "@capacitor/assets": "^3.0.5",
+    "@capacitor/cli": "^7.0.0"
+  }
+}
