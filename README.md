@@ -4,106 +4,103 @@
 
 | | |
 |---|---|
-| **Descarregar a app Android (APK)** | **[HolyWord.apk](https://github.com/machama90/holy-word/releases/latest/download/HolyWord.apk)**: aponta sempre para a versão mais recente |
-| **Versão web** (iPhone, computador) | **[machama90.github.io/holy-word](https://machama90.github.io/holy-word/)** |
-| **Todas as versões** | [github.com/machama90/holy-word/releases](https://github.com/machama90/holy-word/releases) |
+| **Android app (APK)** | **[HolyWord.apk](https://github.com/machama90/holy-word/releases/latest/download/HolyWord.apk)**: always the latest version |
+| **iPhone app (IPA, unsigned)** | **[HolyWord-iOS.ipa](https://github.com/machama90/holy-word/releases/download/ios/HolyWord-iOS.ipa)**: install with Sideloadly or AltStore (see below) |
+| **Web version** (iPhone, computer) | **[machama90.github.io/holy-word](https://machama90.github.io/holy-word/)** |
+| **All versions** | [github.com/machama90/holy-word/releases](https://github.com/machama90/holy-word/releases) |
 
-App bíblica pessoal: mensagens de **bom dia, boa tarde e boa noite** com versículos, um **devocional diário** (passagem, explicação clara e oração), **35 histórias bíblicas completas**, a **Bíblia completa** offline e um **calendário com os feriados de Moçambique**.
+A personal Bible app for the whole world: **good morning, good afternoon and good night** messages with verses, a **daily devotional** (passage, clear explanation and prayer), **35 complete Bible stories**, **canticles**, the **whole Bible offline in your language** and a **calendar with your country's holidays**.
 
-## O que tem
+The app is in **English** by default, with **Português** as an option (Settings → App language).
 
-| Aba | Funcionalidades |
+## Regions and languages
+
+When you open the app you choose:
+1. the app language (English or Português);
+2. your **region** (Africa, Americas, Asia, Europe, Oceania) and your **country** (248 countries and territories);
+3. the **language of the Bible**: the country's main language(s), its local languages, or English/Portuguese.
+
+The Bible, the verse of the day, notifications, the widget and the canticles then appear in that language. Devotionals, prayers and stories follow the app language. The chosen Bible is downloaded once and stays on the device, so it works offline. Books that do not exist yet in a language are shown in the app language. You can show English (or Portuguese) under each verse.
+
+Languages with no digital Bible yet are still listed; when a close language exists the app suggests it (for example Ronga → Tsonga).
+
+**Sources**
+- Countries and languages per country: [Unicode CLDR](https://cldr.unicode.org) and ISO 639-3, generated into `www/js/world.js`.
+- Bibles: [bible.helloao.org](https://bible.helloao.org) (free to use, over 1000 languages), [Beblia/Holy-Bible-XML-Format](https://github.com/Beblia/Holy-Bible-XML-Format) (read on the device; rights belong to the Bible societies) and the texts in `bibles/` from [eBible.org](https://ebible.org).
+- Built-in Bibles: World English Bible (public domain) and Almeida Corrigida Fiel.
+- Holidays: [date.nager.at](https://date.nager.at) for over 100 countries (saved on the device); a detailed built-in list for Mozambique; Christian dates (Easter, Pentecost, Christmas...) computed for every country.
+
+## Features
+
+| Tab | What it has |
 |---|---|
-| **Hoje** | Saudação de acordo com a hora e com o teu nome; versículo do momento; devocional do dia com explicação e oração; navegar entre dias; partilhar e guardar; leitura do plano; Provérbio do dia; próximo feriado; dias seguidos 🔥 |
-| **Bíblia** | 66 livros (Almeida Corrigida Fiel), offline; continuar onde paraste; tamanho de letra; tocar num versículo para guardar, marcar, copiar ou partilhar; pesquisa; favoritos |
-| **Histórias** | Separadores **Histórias** e **Cânticos**. 35 histórias (21 do Antigo e 14 do Novo Testamento), da Criação a Paulo: narração completa, lição para hoje, texto bíblico integral, marcar como lida, partilhar. 19 cânticos da Bíblia (Moisés, Ana, Débora, Maria, Zacarias, Simeão, Apocalipse...) e 16 Salmos para cantar, na língua escolhida, com áudio |
-| **Plano** | Bíblia num ano (cerca de 3 capítulos por dia) com progresso |
-| **Calendário** | Feriados nacionais de Moçambique (com a regra de domingo para segunda), datas cristãs calculadas e o devocional de cada dia |
-| **Definições** | Região e língua da Bíblia, Português ao lado, horários das 3 notificações, janela de versículo ao abrir, testar notificação, tema, tamanho da letra |
+| **Today** | Greeting by time of day with your name; verse of the moment; daily devotional with explanation and prayer; previous/next days; share and save; reading plan; Proverb of the day; next holiday; day streak 🔥 |
+| **Bible** | 66 books offline; continue where you stopped; text size; tap a verse to save, highlight, copy or share; search; favourites; right to left scripts (Arabic, Hebrew, Persian...) |
+| **Stories** | **Stories** and **Canticles**: 35 stories from Creation to Paul with a lesson for today and the full Bible text; 19 canticles of the Bible and 16 Psalms to sing, with audio |
+| **Plan** | Bible in a year (about 3 chapters a day) with progress |
+| **Calendar** | Your country's public holidays, Christian dates and the devotional of each day |
+| **Settings** | App language, country, Bible language, English underneath, 3 notification times, verse window, test notification, theme, text size |
 
-**Também inclui:**
-- 🌍 **Bíblia na tua língua.** Ao entrar, escolhes a província e depois a língua: Português (principal) ou uma língua local. A Bíblia, o versículo do dia, as notificações, o widget e os cânticos passam para essa língua. Podes mudar em Definições e ver o Português por baixo de cada versículo.
-- 🔊 **Ouvir em áudio** os capítulos da Bíblia, o devocional e as histórias, com pausa e 3 velocidades. Usa a voz portuguesa do telemóvel.
-- 🙏 **Diário de oração**, acessível pela aba Hoje: pedidos em oração e respondidos, com o testemunho de como Deus respondeu.
-- 🖼 **Imagem do versículo** para o estado do WhatsApp (vertical ou quadrada). Encontra-se na aba Hoje e ao tocar em qualquer versículo.
-- 📱 **Widget «Versículo do dia»** no ecrã principal (só Android). Muda sozinho todos os dias.
+**Also:** 🔊 listen to chapters, devotionals and stories (pause, 3 speeds) · 🙏 prayer journal · 🖼 verse image for WhatsApp status · 📱 "Verse of the day" home screen widget (Android).
 
-**Regra de texto:** nenhum travessão. As referências aparecem como «1 Pedro 5:6 a 7». O hífen só aparece dentro das palavras, onde a ortografia o exige («disse-lhe»).
+**Text rule:** no dashes. References appear as "1 Peter 5:6 to 7" ("1 Pedro 5:6 a 7"). Hyphens only inside words.
 
-## Instalar no telemóvel Android (APK)
+## Android (APK)
 
-1. Cria uma conta gratuita em <https://github.com> e um repositório novo (por exemplo `holy-word`).
-2. Envia esta pasta para o repositório (**Add file → Upload files**, arrasta todo o conteúdo de `d:\Bible`, incluindo a pasta `.github`).
-3. Abre o separador **Actions**: o workflow **Compilar APK Android** demora cerca de 5 minutos.
-4. No telemóvel, abre **Releases** no repositório e descarrega **HolyWord.apk**.
-5. Abre o ficheiro e autoriza «instalar apps desconhecidas».
-6. Abre o Holy Word e toca em **Ativar notificações diárias**.
+1. Download **HolyWord.apk** (link above) on the phone and open it; allow "install unknown apps".
+2. Open Holy Word and tap **Turn on daily notifications**.
 
-> Em Tecno, Infinix, Xiaomi e Samsung: *Definições → Apps → Holy Word → Bateria → Sem restrições*, senão as notificações podem atrasar.
+> On Tecno, Infinix, Xiaomi and Samsung: *Settings → Apps → Holy Word → Battery → Unrestricted*, otherwise notifications may be late.
 
-### Atualizar sem desinstalar (opcional)
-Cada compilação usa uma chave temporária. Para atualizar sem perder os teus favoritos, cria uma chave fixa uma vez (precisa de Java):
+The **Compilar APK Android** workflow builds a new APK on every push. To update without uninstalling, create a fixed key once (needs Java):
 ```
 keytool -genkey -v -keystore holyword.keystore -alias androiddebugkey -storepass android -keypass android -keyalg RSA -validity 10000 -dname "CN=Holy Word"
 ```
-Converte-a para base64 (`[Convert]::ToBase64String([IO.File]::ReadAllBytes("holyword.keystore"))` no PowerShell) e guarda o resultado em **Settings → Secrets and variables → Actions** com o nome `LIFE_KEYSTORE_B64`.
+Convert it to base64 (`[Convert]::ToBase64String([IO.File]::ReadAllBytes("holyword.keystore"))` in PowerShell) and save it in **Settings → Secrets and variables → Actions** as `LIFE_KEYSTORE_B64`.
 
-## Versão web (iPhone, computador)
+## iPhone and iPad
 
-1. No repositório: **Settings → Pages → Source: GitHub Actions**.
-2. O workflow **Publicar versão web** gera o endereço `https://<utilizador>.github.io/holy-word/`.
-3. No telemóvel: **Adicionar ao ecrã principal**.
+The project is ready for iOS (Capacitor). The **Compilar app iPhone (iOS)** workflow builds the iOS project on a Mac runner and publishes **HolyWord-iOS.ipa** (unsigned) on every push.
 
-Na web, as notificações dependem do navegador; as garantidas são as da versão Android.
+There are three ways to use it on an iPhone:
+1. **Web app (easiest, free):** open the web version in **Safari** → Share → **Add to Home Screen**. Web notifications on iPhone are limited (iOS 16.4 or later, mostly when the app is opened).
+2. **Sideloadly / AltStore (free, from Windows or Mac):** install [Sideloadly](https://sideloadly.io), connect the iPhone by cable, drag **HolyWord-iOS.ipa** in and sign it with your Apple ID. With a free Apple ID the app must be re-signed every 7 days.
+3. **App Store / TestFlight:** needs an Apple Developer account (99 USD a year). Open the project with `npx cap open ios` on a Mac, choose your team in *Signing & Capabilities* and upload with Xcode.
 
-## Experimentar no computador
+On iPhone the app schedules 3 weeks of messages at a time (iOS allows 64 pending notifications), so open it at least once every 3 weeks. The home screen widget is Android only for now.
+
+## Web version
+
+**Settings → Pages → Source: GitHub Actions**; the **Publicar versão web** workflow publishes `www/`. On the web, notifications depend on the browser; the Android and iPhone apps are more reliable.
+
+## Try it on a computer
 
 ```
 powershell -ExecutionPolicy Bypass -File .\serve.ps1
 ```
-Depois abre <http://localhost:8080>.
+Then open <http://localhost:8080>.
 
-## Estrutura
+## Structure
 
 ```
-www/                 a app (HTML/CSS/JS, sem dependências)
-  data/bible.json    Bíblia completa (Almeida Corrigida Fiel)
-  js/content.js      devocionais e mensagens de manhã, tarde e noite
-  js/stories.js      histórias bíblicas completas
-  js/canticles.js    cânticos da Bíblia e Salmos para cantar
-  js/languages.js    províncias, línguas e origem de cada Bíblia
-bibles/              Bíblias em línguas locais (descarregadas pela app quando escolhidas)
-  js/holidays.js     feriados de Moçambique e datas cristãs
-  js/app.js          interface, leitor, histórias, plano, calendário, notificações
-assets/              ícone e ecrã de abertura (para o APK)
-native/android/      widget do ecrã principal (código Android)
-scripts/             instala o widget e as permissões no projeto Android
-.github/workflows/   compilação automática do APK e publicação web
+www/                   the app (HTML/CSS/JS, no build step)
+  data/bible.json      Portuguese Bible (Almeida Corrigida Fiel)
+  data/bible-en.json   English Bible (World English Bible)
+  js/world.js          regions, countries, languages and the source of each Bible
+  js/content*.js       devotionals and greetings (Portuguese and English)
+  js/stories*.js       Bible stories (Portuguese and English)
+  js/canticles.js      canticles and Psalms to sing
+  js/holidays.js       holidays per country and Christian dates
+  js/app.js            interface, reader, stories, plan, calendar, notifications
+bibles/                free licence Bibles read by the app when chosen
+assets/                icon and splash screen (Android and iOS)
+native/android/        home screen widget (Android code)
+scripts/               patches for the Android and iOS projects
+.github/workflows/     APK, IPA and web builds
 ```
 
-Para acrescentar histórias, adiciona entradas a `STORIES` em `www/js/stories.js` (id, título, ícone, referências, resumo, parágrafos e lição). O texto bíblico integral é lido automaticamente das referências.
+Free licence texts in `bibles/` (eBible.org): World English Bible (public domain); Biblica Open Chichewa, Shona and Swahili (CC BY-SA 4.0); Makhuwa-Meetto and Yao (The Word for the World, CC BY / CC BY-SA 4.0); Makonde and Mwani (Pioneer Bible Translators and Wycliffe, CC BY-NC-ND, unchanged text). Portuguese ACF text (Sociedade Bíblica Trinitariana do Brasil) from github.com/thiagobodruk/biblia, for personal use.
 
-Texto bíblico ACF (Sociedade Bíblica Trinitariana do Brasil), de github.com/thiagobodruk/biblia, para uso pessoal.
+---
 
-## Línguas da Bíblia
-
-| Província | Línguas e Bíblia disponível |
-|---|---|
-| Maputo Cidade e Província | Xichangana (completa); Xironga (ainda sem Bíblia digital, sugere Xichangana) |
-| Gaza | Xichangana (completa); Cicopi (ainda sem Bíblia digital) |
-| Inhambane | Gitonga, Cicopi (ainda sem Bíblia digital); Xitswa (sugere Xichangana) |
-| Sofala | Cisena (completa); Cindau (completa) |
-| Manica | Cimanyika/Shona (completa); Cindau; Cisena |
-| Tete | Cinyanja (completa); Cinyungwe (sugere Cinyanja); Cisena |
-| Zambézia | Elomwe (Novo Testamento); Cisena; Echuwabo (ainda sem Bíblia digital) |
-| Nampula | Emakhuwa (completa) |
-| Cabo Delgado | Emakhuwa-Meetto, Shimakonde, Kimwani (Novo Testamento); Kiswahili (completa) |
-| Niassa | Ciyao (Novo Testamento); Cinyanja; Emakhuwa |
-| Fora de Moçambique | English (completa); Kiswahili |
-
-A Bíblia na língua local é descarregada uma vez, quando a escolhes, e fica guardada no telemóvel para funcionar sem internet. Os livros que ainda não existem nessa língua aparecem em Português.
-
-- `bibles/*.json`: textos com licença livre, do [eBible.org](https://ebible.org): World English Bible (domínio público); Biblica Open Chichewa, Shona e Swahili (CC BY-SA 4.0); Makhuwa-Meetto e Yao (The Word for the World, CC BY / CC BY-SA 4.0); Makonde e Mwani (Pioneer Bible Translators e Wycliffe, CC BY-NC-ND, texto não alterado).
-- Xichangana, Cisena, Cindau, Elomwe e Emakhuwa não estão neste repositório: a app lê-os no próprio telemóvel a partir de [Beblia/Holy-Bible-XML-Format](https://github.com/Beblia/Holy-Bible-XML-Format). Os direitos pertencem às respetivas sociedades bíblicas.
-
-Para acrescentar uma língua, edita `www/js/languages.js`.
+**Português:** a app abre em inglês e pode mudar-se para Português em *Settings → App language*. Ao entrar escolhes a região, o país e a língua da Bíblia (principal ou local); o calendário mostra os feriados desse país.

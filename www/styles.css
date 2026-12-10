@@ -352,3 +352,14 @@ textarea.input { font: inherit; font-size: 16px; }
 .lp-reg.on, .lp-opt.on { border-color: var(--gold); box-shadow: 0 0 0 2px rgba(201, 162, 74, .35); }
 .canticle p { font-family: var(--serif); font-size: var(--reader-size); line-height: 1.75; margin: 0 0 10px; }
 .canticle sup { color: var(--gold); font-weight: 700; font-size: .6em; margin-right: 4px; }
+
+/* Lista de países (escolha da região) */
+.lp-list { max-height: 52vh; overflow-y: auto; -webkit-overflow-scrolling: touch; border-radius: 14px; }
+.lp-cty { display: flex; align-items: center; gap: 12px; width: 100%; font: inherit; font-size: 16px; text-align: left; cursor: pointer; padding: 11px 12px; margin-bottom: 6px; border-radius: 12px; border: 1px solid var(--line, rgba(0,0,0,.1)); background: var(--surface); color: var(--text); }
+.lp-cty span { font-size: 22px; line-height: 1; }
+.lp-cty.on { border-color: var(--gold); box-shadow: 0 0 0 2px rgba(201, 162, 74, .35); }
+.lp-opt.off { opacity: .62; }
+.lp-opt.off b { font-weight: 600; }
+/* Texto da direita para a esquerda (árabe, hebraico, persa, urdu…) */
+[dir="rtl"] { text-align: right; }
+.verse[dir="rtl"] .vn, p[dir="rtl"] .vn { margin-left: 4px; margin-right: 0; }

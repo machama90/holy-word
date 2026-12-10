@@ -1,8 +1,8 @@
 {
   "name": "Holy Word",
   "short_name": "Holy Word",
-  "description": "Versículos diários, devocionais com explicação e oração, histórias bíblicas, Bíblia completa e calendário de Moçambique.",
-  "lang": "pt",
+  "description": "Daily verses, devotionals with explanation and prayer, Bible stories, the whole Bible in your language and your country's calendar.",
+  "lang": "en",
   "start_url": "./#/hoje",
   "scope": "./",
   "display": "standalone",

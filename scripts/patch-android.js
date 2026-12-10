@@ -45,7 +45,7 @@ const queries = xml.includes("TTS_SERVICE") ? "" :
   `    <queries>\n        <intent>\n            <action android:name="android.intent.action.TTS_SERVICE" />\n        </intent>\n    </queries>\n`;
 xml = xml.replace(/(\s*)<application/, `\n${perms.join("\n")}\n${queries}$1<application`);
 if (!xml.includes(".VerseWidget")) {
-  xml = xml.replace("</application>", `    <receiver android:name=".VerseWidget" android:exported="true" android:label="Versículo do dia">
+  xml = xml.replace("</application>", `    <receiver android:name=".VerseWidget" android:exported="true" android:label="Verse of the day">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
             </intent-filter>

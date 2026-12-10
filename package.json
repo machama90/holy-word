@@ -1,15 +1,18 @@
 {
   "name": "holy-word",
-  "version": "1.3.0",
+  "version": "1.4.0",
   "private": true,
-  "description": "Holy Word: versículos diários, devocionais, histórias bíblicas, Bíblia completa e calendário de Moçambique.",
+  "description": "Holy Word: daily verses, devotionals, Bible stories, the whole Bible in your language and your country's calendar.",
   "scripts": {
-    "check": "node --check www/js/app.js && node --check www/js/content.js && node --check www/js/stories.js && node --check www/js/languages.js && node --check www/js/canticles.js && node --check www/js/holidays.js && node --check www/js/books.js && node --check www/sw.js",
+    "check": "node --check www/js/app.js && node --check www/js/content.js && node --check www/js/stories.js && node --check www/js/content.en.js && node --check www/js/stories.en.js && node --check www/js/world.js && node --check www/js/canticles.js && node --check www/js/holidays.js && node --check www/js/books.js && node --check www/sw.js",
     "prepare-web": "node -e \"require('fs').copyFileSync('node_modules/@capacitor/core/dist/capacitor.js','www/capacitor.js')\"",
     "android:add": "cap add android",
     "android:assets": "capacitor-assets generate --android --iconBackgroundColor \"#0B1236\" --iconBackgroundColorDark \"#0B1236\" --splashBackgroundColor \"#0B1236\" --splashBackgroundColorDark \"#0B1236\"",
     "android:sync": "npm run prepare-web && cap sync android",
-    "android:open": "cap open android"
+    "android:open": "cap open android",
+    "ios:add": "cap add ios",
+    "ios:assets": "capacitor-assets generate --ios --iconBackgroundColor \"#0B1236\" --splashBackgroundColor \"#0B1236\" --splashBackgroundColorDark \"#0B1236\"",
+    "ios:sync": "npm run prepare-web && cap sync ios"
   },
   "dependencies": {
     "@capacitor-community/text-to-speech": "^6.0.0",
@@ -17,6 +20,7 @@
     "@capacitor/app": "^7.0.0",
     "@capacitor/core": "^7.0.0",
     "@capacitor/filesystem": "^7.0.0",
+    "@capacitor/ios": "^7.0.0",
     "@capacitor/local-notifications": "^7.0.0",
     "@capacitor/preferences": "^7.0.0",
     "@capacitor/share": "^7.0.0"

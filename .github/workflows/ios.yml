@@ -1,0 +1,77 @@
+name: Compilar app iPhone (iOS)
+
+# Gera o projeto iOS com o Capacitor e compila um HolyWord-iOS.ipa sem assinatura.
+# O IPA instala-se num iPhone com Sideloadly ou AltStore (assinado com o teu Apple ID gratuito).
+# Para publicar na App Store é preciso uma conta Apple Developer (ver README).
+
+on:
+  push:
+    branches: [main, master]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: ios
+  cancel-in-progress: true
+
+jobs:
+  ipa:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Instalar dependências
+        run: npm install --legacy-peer-deps
+
+      - name: Verificar sintaxe do JavaScript
+        run: npm run check
+
+      - name: Criar projeto iOS
+        run: npx cap add ios
+
+      - name: Gerar ícones e ecrã de abertura
+        run: npm run ios:assets
+
+      - name: Permissões e nome da app (Info.plist)
+        run: node scripts/patch-ios.js
+
+      - name: Copiar a app web para o iOS
+        run: npm run ios:sync
+
+      - name: Compilar (sem assinatura)
+        working-directory: ios/App
+        run: |
+          if [ -d App.xcworkspace ]; then TARGET="-workspace App.xcworkspace"; else TARGET="-project App.xcodeproj"; fi
+          xcodebuild $TARGET -scheme App -configuration Release -sdk iphoneos \
+            -destination 'generic/platform=iOS' -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" build
+
+      - name: Preparar ficheiro IPA
+        run: |
+          mkdir -p Payload
+          cp -R ios/App/build/Build/Products/Release-iphoneos/App.app Payload/
+          zip -qry HolyWord-iOS.ipa Payload
+          ls -lh HolyWord-iOS.ipa
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: HolyWord-iOS
+          path: HolyWord-iOS.ipa
+
+      - name: Publicar para download
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ios
+          name: Holy Word for iPhone (latest build)
+          make_latest: false
+          body: |
+            **HolyWord-iOS.ipa** is an unsigned iPhone build, updated on every change.
+            Install it with Sideloadly or AltStore using your Apple ID (see the README).
+            No computer? Open https://machama90.github.io/holy-word/ in Safari and tap Share → Add to Home Screen.
+          files: HolyWord-iOS.ipa
