@@ -11,7 +11,7 @@
   const APP_NAME = "Holy Word";
   // Língua da app: a mesma em todo o lado (interface, devocionais, histórias, cânticos, Bíblia, calendário).
   // Inglês e português estão no código; as outras línguas vêm de js/i18n/<código>*.js.
-  const LANG_OF = { en: "eng", pt: "por", fr: "fra", es: "spa", sw: "swh", ar: "arb" };
+  const LANG_OF = { en: "eng", pt: "por", fr: "fra", es: "spa", sw: "swh", ar: "arb", ru: "rus", zh: "cmn" };
   const UI_OF = Object.fromEntries(Object.entries(LANG_OF).map(([u, l]) => [l, u]));
   const UI = () => (LANG_OF[settings().ui] ? settings().ui : "en");
   const PACK = () => (window.I18N && window.I18N[UI()]) || {};
@@ -27,8 +27,9 @@
       trPatterns = Object.keys(d).filter((k) => /\{\d\}/.test(k)).map((k) => {
         const order = [];
         const re = new RegExp("^" + k.replace(/[.*+?^$()|[\]\\]/g, "\\$&").replace(/\{(\d)\}/g, (_, n) => { order.push(+n); return "([\\s\\S]*?)"; }) + "$");
-        return { re, order, out: d[k] };
-      });
+        return { re, order, out: d[k], lit: k.replace(/\{\d\}/g, "").length };
+      }).sort((a, b) => b.lit - a.lit); // o padrão mais específico ganha
+
     }
     let res = en;
     for (const p of trPatterns) {
@@ -55,6 +56,7 @@
   const pick = (base, key) => PACK()[key] || base[UI()] || base.en;
   const MONTHS = new Proxy([], { get: (_, k) => pick(MONTHS_, "months")[k] });
   const MONTHS_SHORT = new Proxy([], { get: (_, k) => pick(MONTHS_SHORT_, "monthsShort")[k] });
+  const MONTHS_DATE = new Proxy([], { get: (_, k) => (PACK().monthsDate || pick(MONTHS_, "months"))[k] }); // mês dentro de uma data (russo: "10 декабря")
   const WEEKDAYS = new Proxy([], { get: (_, k) => pick(WEEKDAYS_, "weekdays")[k] });
   const bookName = (b) => (UI() === "pt" ? BOOKS[b][1] : UI() === "en" ? BOOKS_EN[b][0] : ((PACK().books || [])[b] || BOOKS_EN[b])[0]);
   const bookShort = (b) => (UI() === "pt" ? BOOKS[b][2] : UI() === "en" ? BOOKS_EN[b][1] : ((PACK().books || [])[b] || BOOKS_EN[b])[1]);
@@ -99,7 +101,7 @@
     const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s || "");
     return m ? new Date(+m[1], +m[2] - 1, +m[3]) : null;
   }
-  const dateLong = (d) => L(`${WEEKDAYS[d.getDay()]}, ${d.getDate()} ${MONTHS[d.getMonth()]}`, `${WEEKDAYS[d.getDay()]}, ${d.getDate()} de ${MONTHS[d.getMonth()]}`);
+  const dateLong = (d) => L(`${WEEKDAYS[d.getDay()]}, ${d.getDate()} ${MONTHS_DATE[d.getMonth()]}`, `${WEEKDAYS[d.getDay()]}, ${d.getDate()} de ${MONTHS[d.getMonth()]}`);
   const dateShort = (d) => `${d.getDate()} ${MONTHS_SHORT[d.getMonth()]}`;
   function period(d) {
     const h = (d || new Date()).getHours();
@@ -239,7 +241,32 @@
     }
     return { books: out, names };
   }
+  // Algumas Bíblias (ex.: Sinodal russa) usam a numeração grega dos Salmos e contam os títulos como versículos.
+  // Converte para a numeração habitual, para que "Salmo 23:1" seja o mesmo versículo em todas as línguas.
+  const PS_VERSES = [6,12,8,8,12,10,17,9,20,18,7,8,6,7,5,11,15,50,14,9,13,31,6,10,22,12,14,9,11,12,24,11,22,22,28,12,40,22,13,17,13,11,5,26,17,11,9,14,20,23,19,9,6,7,23,13,11,11,17,12,8,12,11,10,13,20,7,35,36,5,24,20,28,23,10,12,20,72,13,19,16,8,18,12,13,17,7,18,52,17,16,15,5,23,11,13,12,9,9,5,8,28,22,35,45,48,43,13,31,7,10,10,9,8,18,19,2,29,176,7,8,9,4,8,5,6,5,6,8,8,3,18,3,3,21,26,9,8,24,13,10,7,12,15,21,10,20,14,9,6];
+  function fixPsalms(books) {
+    const L = books && books[18];
+    if (!L || L.length < 150 || !L[8] || L[8].length < 35) return books; // já está na numeração habitual
+    const ch = (n) => L[n - 1] || [];
+    const H = [];
+    for (let n = 1; n <= 8; n++) H[n] = ch(n);
+    H[9] = ch(9).slice(0, 21); H[10] = ch(9).slice(21);
+    for (let n = 11; n <= 113; n++) H[n] = ch(n - 1);
+    H[114] = ch(113).slice(0, 8); H[115] = ch(113).slice(8);
+    H[116] = ch(114).concat(ch(115));
+    for (let n = 117; n <= 146; n++) H[n] = ch(n - 1);
+    H[147] = ch(146).concat(ch(147));
+    for (let n = 148; n <= 150; n++) H[n] = ch(n);
+    // Tira os títulos contados como versículos no início
+    books[18] = H.slice(1).map((vs, i) => { const extra = vs.length - PS_VERSES[i]; return extra > 0 && extra <= 2 ? vs.slice(extra) : vs; });
+    return books;
+  }
   async function fetchSource(src) {
+    const r = await fetchSourceRaw(src);
+    r.books = fixPsalms(r.books);
+    return r;
+  }
+  async function fetchSourceRaw(src) {
     const [kind, id] = [src.slice(0, src.indexOf(":")), src.slice(src.indexOf(":") + 1)];
     if (kind === "e") {
       const r = await fetch(BIBLES_URL + id + ".json");
@@ -305,6 +332,7 @@
     if (src === "p") data = { books: normBible(await (await fetch(id === "por" ? "data/bible.json" : "data/bible-en.json")).json()) };
     else {
       data = await savedGet(id);
+      if (data) data.books = fixPsalms(data.books); // cópias guardadas antes da correção dos Salmos
       if (!data) {
         if (onStatus) onStatus(L(`Downloading the Bible in ${esc(langLabel(id))}…<br><span class="small">This only happens once. Afterwards it works offline.</span>`,
           `A descarregar a Bíblia em ${esc(langLabel(id))}…<br><span class="small">Só acontece uma vez. Depois funciona sem internet.</span>`));
@@ -391,7 +419,7 @@
     return out;
   }
   // Sem aspas soltas no início/fim (algumas Bíblias abrem a fala de Jesus com aspas; a app já envolve o texto em aspas)
-  function verseText(ref) { return getVerses(parseRef(ref)).map((v) => v.text).join(" ").trim().replace(/^["“”«»„'‘’]+/, "").replace(/["“”«»„'‘’]+$/, ""); }
+  function verseText(ref) { return getVerses(parseRef(ref)).map((v) => v.text).join(" ").trim().replace(/^["“”«»„'‘’]+/, "").replace(/["“”«»„'‘’]+$/, "").replace(/\s*[;,:；，：、]$/, (m) => /[；，：、]/.test(m) ? "。" : "."); }
   const readerHref = (book, chapter, verse) => `#/biblia/ler/${book}/${chapter}${verse ? "/" + verse : ""}`;
 
   /* =========================================================
@@ -423,7 +451,7 @@
   // Tira a saudação do início da mensagem (já aparece no título)
   const stripGreeting = (msg) => {
     const g = PERIODS.map((p) => GREET[p].replace(/[.*+?^$()|[\]\\]/g, "\\$&")).join("|");
-    return msg.replace(new RegExp("^¡?(" + g + ")([,،][^!.؟]{0,40})?\\s*[!.]\\s*", "i"), "");
+    return msg.replace(new RegExp("^¡?(" + g + ")([,،，、][^!.؟！。]{0,40})?\\s*[!.！。]\\s*", "i"), "");
   };
   function greetTitle(p) {
     const name = settings().name.trim();
@@ -513,7 +541,7 @@
     const webOK = "speechSynthesis" in window && typeof SpeechSynthesisUtterance !== "undefined";
     const available = !!Native.TTS || webOK;
     let queue = [], idx = 0, title = "", playing = false, token = 0, nativeLang = "en-US", want = "en-US";
-    const baseTag = () => ({ en: "en-US", pt: "pt-PT", fr: "fr-FR", es: "es-ES", sw: "sw-KE", ar: "ar-SA" })[UI()];
+    const baseTag = () => ({ en: "en-US", pt: "pt-PT", fr: "fr-FR", es: "es-ES", sw: "sw-KE", ar: "ar-SA", ru: "ru-RU", zh: "zh-CN", hi: "hi-IN", de: "de-DE", id: "id-ID", ja: "ja-JP", ko: "ko-KR", tr: "tr-TR", zu: "zu-ZA", ts: "ts-ZA", sn: "sn-ZW", ny: "ny-MW", yo: "yo-NG", ha: "ha-NG", am: "am-ET" })[UI()] || langTag();
     let rate = store.get("tts.rate", 1);
 
     function chunks(text) {
@@ -522,7 +550,7 @@
       const push = (p) => {
         if (cur && (cur + " " + p).length > 220) { out.push(cur); cur = p; } else cur = cur ? cur + " " + p : p;
       };
-      text.replace(/\s+/g, " ").trim().split(/(?<=[.!?;:»])\s+/).forEach((s) => {
+      text.replace(/\s+/g, " ").trim().split(/(?<=[.!?;:»])\s+|(?<=[。！？；])\s*/).forEach((s) => {
         if (s.length > 300) s.split(/(?<=,)\s+/).forEach(push); else push(s);
       });
       if (cur) out.push(cur);
@@ -1017,7 +1045,7 @@
     });
   }
   // Frase de cada língua, escrita na própria língua
-  const ALL_IN = { eng: "The whole app in English", por: "Toda a app em Português", fra: "Toute l'application en français", spa: "Toda la aplicación en español", swh: "Programu yote kwa Kiswahili", arb: "التطبيق كله باللغة العربية" };
+  const ALL_IN = { eng: "The whole app in English", por: "Toda a app em Português", fra: "Toute l'application en français", spa: "Toda la aplicación en español", swh: "Programu yote kwa Kiswahili", arb: "التطبيق كله باللغة العربية", rus: "Всё приложение на русском", cmn: "整个应用使用中文" };
   function langPicker(onDone, opts) {
     opts = opts || {};
     let cont = continentOf(settings().country) || "";
@@ -1806,7 +1834,7 @@
       <div class="set-group" style="padding:18px 16px">
         <img class="about-logo" src="icons/icon-192.png" alt="${L("Icon of", "Ícone do")} ${APP_NAME}">
         <p class="center" style="margin:0;font-family:var(--serif);font-size:24px">${APP_NAME}</p>
-        <p class="center small muted" style="margin:4px 0 0">${L("Version", "Versão")} 1.5 · ${L("Bible text", "Texto bíblico")}: ${esc(baseCredit())}${credit ? " · " + esc(credit) : ""}<br>${L("Holidays: date.nager.at · Works offline. Your data stays on this device only.", "Feriados: date.nager.at · Funciona sem internet. Os teus dados ficam só neste dispositivo.")}</p>
+        <p class="center small muted" style="margin:4px 0 0">${L("Version", "Versão")} 1.6 · ${L("Bible text", "Texto bíblico")}: ${esc(baseCredit())}${credit ? " · " + esc(credit) : ""}<br>${L("Holidays: date.nager.at · Works offline. Your data stays on this device only.", "Feriados: date.nager.at · Funciona sem internet. Os teus dados ficam só neste dispositivo.")}</p>
         <p class="center small" style="margin:10px 0 0;font-family:var(--serif);font-style:italic">${L("“Your word is a lamp to my feet, and a light for my path.”<br>Psalm 119:105", "“Lâmpada para os meus pés é tua palavra, e luz para o meu caminho.”<br>Salmos 119:105")}</p>
       </div>`;
 
