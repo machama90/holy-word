@@ -11,7 +11,7 @@
   const APP_NAME = "Holy Word";
   // Língua da app: a mesma em todo o lado (interface, devocionais, histórias, cânticos, Bíblia, calendário).
   // Inglês e português estão no código; as outras línguas vêm de js/i18n/<código>*.js.
-  const LANG_OF = { en: "eng", pt: "por", fr: "fra", es: "spa", sw: "swh", ar: "arb", ru: "rus", zh: "cmn" };
+  const LANG_OF = { en: "eng", pt: "por", fr: "fra", es: "spa", sw: "swh", ar: "arb", ru: "rus", zh: "cmn", ts: "tso", zu: "zul" };
   const UI_OF = Object.fromEntries(Object.entries(LANG_OF).map(([u, l]) => [l, u]));
   const UI = () => (LANG_OF[settings().ui] ? settings().ui : "en");
   const PACK = () => (window.I18N && window.I18N[UI()]) || {};
@@ -176,6 +176,8 @@
   const langLabel = (id) => { const a = langInfo(id).a, n = langName(id); return a && a.toLowerCase() !== n.toLowerCase() ? `${a} (${n})` : n; };
   let RN = null;
   function countryName(cc) {
+    const own = PACK().countries;
+    if (own && own[cc]) return own[cc];
     try {
       if (!RN || RN.l !== UI()) RN = { l: UI(), d: new Intl.DisplayNames([UI()], { type: "region" }) };
       return RN.d.of(cc) || cc;
@@ -1012,7 +1014,7 @@
   function syncHolidays() {
     const cc = settings().country;
     const official = (W.countries[cc] || []).filter((x) => x[0] === "*").map((x) => x.slice(1));
-    Holidays.setCountry(cc, UI(), official.includes(curLang()));
+    Holidays.setCountry(cc, UI(), official[0] === curLang()); // os nomes locais vêm só na 1.ª língua oficial
   }
   // Pacotes de língua (francês, espanhol, swahili, árabe): carregados só quando escolhidos
   const packP = {};
@@ -1045,7 +1047,7 @@
     });
   }
   // Frase de cada língua, escrita na própria língua
-  const ALL_IN = { eng: "The whole app in English", por: "Toda a app em Português", fra: "Toute l'application en français", spa: "Toda la aplicación en español", swh: "Programu yote kwa Kiswahili", arb: "التطبيق كله باللغة العربية", rus: "Всё приложение на русском", cmn: "整个应用使用中文" };
+  const ALL_IN = { eng: "The whole app in English", por: "Toda a app em Português", fra: "Toute l'application en français", spa: "Toda la aplicación en español", swh: "Programu yote kwa Kiswahili", arb: "التطبيق كله باللغة العربية", rus: "Всё приложение на русском", cmn: "整个应用使用中文", tso: "App hinkwayo hi Xitsonga", zul: "Yonke i-app ngesiZulu" };
   function langPicker(onDone, opts) {
     opts = opts || {};
     let cont = continentOf(settings().country) || "";
