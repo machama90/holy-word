@@ -236,6 +236,7 @@ textarea.input { font: inherit; font-size: 16px; }
 .story-hero .eyebrow { color: var(--muted); }
 .story-text p { font-family: var(--serif); font-size: var(--reader-size); line-height: 1.75; margin: 0 0 14px; }
 .story-text p:first-child::first-letter { float: left; font-size: 3.1em; line-height: .9; padding: 4px 8px 0 0; color: var(--gold); font-weight: 600; }
+[dir="rtl"] .story-text p:first-child::first-letter { float: none; font-size: inherit; line-height: inherit; padding: 0; color: inherit; font-weight: inherit; }
 .story-full summary { cursor: pointer; font-weight: 800; color: var(--gold); list-style: none; display: flex; align-items: center; gap: 8px; min-height: 44px; }
 .story-full summary::-webkit-details-marker { display: none; }
 .story-full summary::before { content: "▸"; transition: transform .2s; }

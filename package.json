@@ -1,10 +1,10 @@
 {
   "name": "holy-word",
-  "version": "1.4.0",
+  "version": "1.5.0",
   "private": true,
   "description": "Holy Word: daily verses, devotionals, Bible stories, the whole Bible in your language and your country's calendar.",
   "scripts": {
-    "check": "node --check www/js/app.js && node --check www/js/content.js && node --check www/js/stories.js && node --check www/js/content.en.js && node --check www/js/stories.en.js && node --check www/js/world.js && node --check www/js/canticles.js && node --check www/js/holidays.js && node --check www/js/books.js && node --check www/sw.js",
+    "check": "node --check www/js/app.js && node --check www/js/content.js && node --check www/js/stories.js && node --check www/js/content.en.js && node --check www/js/stories.en.js && node --check www/js/world.js && node --check www/js/canticles.js && node --check www/js/holidays.js && node --check www/js/books.js && node --check www/sw.js && for f in www/js/i18n/*.js; do node --check $f || exit 1; done",
     "prepare-web": "node -e \"require('fs').copyFileSync('node_modules/@capacitor/core/dist/capacitor.js','www/capacitor.js')\"",
     "android:add": "cap add android",
     "android:assets": "capacitor-assets generate --android --iconBackgroundColor \"#0B1236\" --iconBackgroundColorDark \"#0B1236\" --splashBackgroundColor \"#0B1236\" --splashBackgroundColorDark \"#0B1236\"",

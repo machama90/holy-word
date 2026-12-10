@@ -9,9 +9,37 @@
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const PERIODS = ["morning", "afternoon", "night"];
   const APP_NAME = "Holy Word";
-  // Língua da interface: inglês (principal) ou português.
-  const UI = () => (settings().ui === "pt" ? "pt" : "en");
-  const L = (en, pt) => (UI() === "pt" ? pt : en);
+  // Língua da app: a mesma em todo o lado (interface, devocionais, histórias, cânticos, Bíblia, calendário).
+  // Inglês e português estão no código; as outras línguas vêm de js/i18n/<código>*.js.
+  const LANG_OF = { en: "eng", pt: "por", fr: "fra", es: "spa", sw: "swh", ar: "arb" };
+  const UI_OF = Object.fromEntries(Object.entries(LANG_OF).map(([u, l]) => [l, u]));
+  const UI = () => (LANG_OF[settings().ui] ? settings().ui : "en");
+  const PACK = () => (window.I18N && window.I18N[UI()]) || {};
+  const trCache = new Map();
+  let trPatterns = null, trPatternsFor = "";
+  function tr(en) {
+    const P = PACK(), d = P.ui || {};
+    if (d[en] != null) return d[en];
+    const ck = UI() + "\u0001" + en;
+    if (trCache.has(ck)) return trCache.get(ck);
+    if (trPatternsFor !== UI()) {
+      trPatternsFor = UI();
+      trPatterns = Object.keys(d).filter((k) => /\{\d\}/.test(k)).map((k) => {
+        const order = [];
+        const re = new RegExp("^" + k.replace(/[.*+?^$()|[\]\\]/g, "\\$&").replace(/\{(\d)\}/g, (_, n) => { order.push(+n); return "([\\s\\S]*?)"; }) + "$");
+        return { re, order, out: d[k] };
+      });
+    }
+    let res = en;
+    for (const p of trPatterns) {
+      const m = p.re.exec(en);
+      if (m) { const v = {}; p.order.forEach((n, i) => (v[n] = m[i + 1])); res = p.out.replace(/\{(\d)\}/g, (_, n) => v[n] ?? ""); break; }
+    }
+    if (trCache.size > 500) trCache.clear();
+    trCache.set(ck, res);
+    return res;
+  }
+  const L = (en, pt) => { const u = UI(); return u === "en" ? en : u === "pt" ? pt : tr(en); };
   const MONTHS_ = {
     pt: ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"],
     en: ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]
@@ -24,11 +52,12 @@
     pt: ["domingo", "segunda", "terça", "quarta", "quinta", "sexta", "sábado"],
     en: ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"]
   };
-  const MONTHS = new Proxy([], { get: (_, k) => MONTHS_[UI()][k] });
-  const MONTHS_SHORT = new Proxy([], { get: (_, k) => MONTHS_SHORT_[UI()][k] });
-  const WEEKDAYS = new Proxy([], { get: (_, k) => WEEKDAYS_[UI()][k] });
-  const bookName = (b) => (UI() === "pt" ? BOOKS[b][1] : BOOKS_EN[b][0]);
-  const bookShort = (b) => (UI() === "pt" ? BOOKS[b][2] : BOOKS_EN[b][1]);
+  const pick = (base, key) => PACK()[key] || base[UI()] || base.en;
+  const MONTHS = new Proxy([], { get: (_, k) => pick(MONTHS_, "months")[k] });
+  const MONTHS_SHORT = new Proxy([], { get: (_, k) => pick(MONTHS_SHORT_, "monthsShort")[k] });
+  const WEEKDAYS = new Proxy([], { get: (_, k) => pick(WEEKDAYS_, "weekdays")[k] });
+  const bookName = (b) => (UI() === "pt" ? BOOKS[b][1] : UI() === "en" ? BOOKS_EN[b][0] : ((PACK().books || [])[b] || BOOKS_EN[b])[0]);
+  const bookShort = (b) => (UI() === "pt" ? BOOKS[b][2] : UI() === "en" ? BOOKS_EN[b][1] : ((PACK().books || [])[b] || BOOKS_EN[b])[1]);
 
   const store = {
     get(k, d) {
@@ -119,12 +148,13 @@
   let localFailed = false;
   const baseP = {};
   const W = window.WORLD || { regions: {}, countries: {}, langs: {} };
-  const curLang = () => settings().lang || (UI() === "pt" ? "por" : "eng");
+  // A Bíblia está sempre na língua da app.
+  const curLang = () => LANG_OF[UI()];
   const baseLang = () => (UI() === "pt" ? "por" : "eng");
   const langInfo = (id) => W.langs[id || curLang()] || { n: id || "?", a: id || "?" };
   const hasBible = (id) => !!langInfo(id).s;
   const bibleReady = () => !!BASE && BASE_ID === baseLang() && curLang() === LOCAL_ID;
-  function retryLocal() { if (localFailed) { localFailed = false; LOCAL_ID = ""; return loadBible().then(() => route()); } }
+  function retryLocal() { if (localFailed) { localFailed = false; LOCAL_ID = ""; return loadBible().then(() => route(), () => route()); } }
   // Etiqueta BCP 47 (nomes das línguas e voz): código de 2 letras, a macrolíngua, ou o próprio código ISO 639-3
   const MACRO = { arb: "ar", cmn: "zh", pes: "fa", swh: "sw", ekk: "et", lvs: "lv", als: "sq", khk: "mn", npi: "ne", ory: "or", pbt: "ps", plt: "mg", ydd: "yi", azb: "az", ayr: "ay", gug: "gn", gax: "om", zsm: "ms", uzn: "uz", aeb: "ar" };
   const langTag = (id) => { id = id || curLang(); return langInfo(id).t || MACRO[id] || id; };
@@ -132,9 +162,9 @@
   let DN = null;
   function langName(id) {
     const i = langInfo(id);
-    if (UI() === "pt") {
+    if (UI() !== "en") {
       try {
-        if (!DN || DN.l !== "pt") DN = { l: "pt", d: new Intl.DisplayNames(["pt"], { type: "language" }) };
+        if (!DN || DN.l !== UI()) DN = { l: UI(), d: new Intl.DisplayNames([UI()], { type: "language" }) };
         const tg = langTag(id), n = DN.d.of(tg);
         if (n && n !== tg && n.toLowerCase() !== tg) return n.charAt(0).toUpperCase() + n.slice(1);
       } catch (e) { /* sem Intl.DisplayNames */ }
@@ -299,8 +329,9 @@
       LOCAL = d.books; LOCAL_NAMES = d.names || null; LOCAL_ID = id; localFailed = false;
     } catch (e) {
       console.warn("Bible", e);
-      LOCAL = null; LOCAL_NAMES = null; LOCAL_ID = id; localFailed = true;
-      toast(L(`No internet to download ${langName(id)}. Showing English for now.`, `Sem internet para descarregar ${langName(id)}. A mostrar em Português por agora.`));
+      // Sem mistura de línguas: em vez de mostrar outra língua, pede para tentar de novo
+      LOCAL = null; LOCAL_NAMES = null; LOCAL_ID = ""; localFailed = true;
+      throw e;
     }
     return BASE;
   }
@@ -311,7 +342,7 @@
     return { verses: (BASE && BASE[b] && BASE[b][c - 1]) || [], local: false };
   }
   const bookLocal = (b) => !!(LOCAL && LOCAL[b] && LOCAL[b].some((ch) => ch && ch.length));
-  const baseCredit = () => L("World English Bible (public domain)", "Almeida Corrigida Fiel");
+  const baseCredit = () => (UI() === "pt" ? "Almeida Corrigida Fiel" : UI() === "en" ? "World English Bible (public domain)" : sourceCredit(curLang()));
   // De onde vem o texto da língua escolhida
   function sourceCredit(id) {
     const s = langInfo(id).s || "";
@@ -326,7 +357,7 @@
     return `${langName(curLang())} · ${n === 66 ? L("complete Bible", "Bíblia completa") : L(n + " of 66 books", n + " de 66 livros")}`;
   }
   // Título do livro: na língua da Bíblia, quando a fonte traz os nomes
-  const readerBookName = (b) => (LOCAL_NAMES && LOCAL_NAMES[b] && bookLocal(b) ? LOCAL_NAMES[b] : bookName(b));
+  const readerBookName = (b) => bookName(b);
   const tidy = (t, local) => (local && langInfo().nd ? String(t) : clean(t));
   const BOOK_INDEX = {};
   BOOKS.forEach((b, i) => (BOOK_INDEX[b[0]] = i));
@@ -359,7 +390,8 @@
     for (const [a, b] of r.ranges) for (let v = a; v <= b && v <= ch.length; v++) if (ch[v - 1]) out.push({ n: v, text: tidy(ch[v - 1], local) });
     return out;
   }
-  function verseText(ref) { return getVerses(parseRef(ref)).map((v) => v.text).join(" "); }
+  // Sem aspas soltas no início/fim (algumas Bíblias abrem a fala de Jesus com aspas; a app já envolve o texto em aspas)
+  function verseText(ref) { return getVerses(parseRef(ref)).map((v) => v.text).join(" ").trim().replace(/^["“”«»„'‘’]+/, "").replace(/["“”«»„'‘’]+$/, ""); }
   const readerHref = (book, chapter, verse) => `#/biblia/ler/${book}/${chapter}${verse ? "/" + verse : ""}`;
 
   /* =========================================================
@@ -377,19 +409,25 @@
     const n = DEVOTIONALS.length;
     const i = ((dayNumber(d) % n) + n) % n;
     const dev = sk ? SPECIAL_DEVOTIONALS[sk] : DEVOTIONALS[i];
-    const tx = UI() === "en" ? (sk ? SPECIAL_DEVOTIONALS_EN[sk] : DEVOTIONALS_EN[i]) || dev : dev;
+    const P = PACK().content;
+    const tx = (UI() === "en" ? (sk ? SPECIAL_DEVOTIONALS_EN[sk] : DEVOTIONALS_EN[i]) : P ? (sk ? P.special[sk] : P.devotionals[i]) : null) || dev;
     return { ref: dev.ref, title: clean(tx.title), explain: clean(tx.explain), prayer: clean(tx.prayer) };
   }
   function greetingFor(d, p) {
     const arr = GREETINGS[p];
     const i = (dayNumber(d) + PERIODS.indexOf(p) * 5) % arr.length;
-    const msg = UI() === "en" && GREETINGS_EN[p][i] ? GREETINGS_EN[p][i] : arr[i].msg;
+    const P = PACK().content;
+    const msg = (UI() === "en" ? GREETINGS_EN[p][i] : P ? P.greetings[p][i] : null) || arr[i].msg;
     return { ref: arr[i].ref, msg: clean(msg) };
   }
-  const stripGreeting = (msg) => msg.replace(/^(Bom dia|Boa tarde|Boa noite|Good morning|Good afternoon|Good night)(, amado de Deus|, beloved of God)?!\s*/, "");
+  // Tira a saudação do início da mensagem (já aparece no título)
+  const stripGreeting = (msg) => {
+    const g = PERIODS.map((p) => GREET[p].replace(/[.*+?^$()|[\]\\]/g, "\\$&")).join("|");
+    return msg.replace(new RegExp("^¡?(" + g + ")([,،][^!.؟]{0,40})?\\s*[!.]\\s*", "i"), "");
+  };
   function greetTitle(p) {
     const name = settings().name.trim();
-    return `${GREET[p]}${name ? ", " + name : ""}!`;
+    return (PACK().greetFmt || "{0}!").replace("{0}", GREET[p] + (name ? (PACK().comma || ", ") + name : ""));
   }
 
   // Plano "Bíblia num ano"
@@ -475,7 +513,7 @@
     const webOK = "speechSynthesis" in window && typeof SpeechSynthesisUtterance !== "undefined";
     const available = !!Native.TTS || webOK;
     let queue = [], idx = 0, title = "", playing = false, token = 0, nativeLang = "en-US", want = "en-US";
-    const baseTag = () => (UI() === "pt" ? "pt-PT" : "en-US");
+    const baseTag = () => ({ en: "en-US", pt: "pt-PT", fr: "fr-FR", es: "es-ES", sw: "sw-KE", ar: "ar-SA" })[UI()];
     let rate = store.get("tts.rate", 1);
 
     function chunks(text) {
@@ -567,7 +605,7 @@
       document.body.classList.add("has-player");
       el.innerHTML = `
         <div class="pl-info"><div class="pl-t">🔊 ${esc(title)}</div><div class="pl-bar"><i style="width:${Math.round((idx / queue.length) * 100)}%"></i></div></div>
-        <button data-p="rate" class="pl-btn pl-rate" aria-label="${L("Speed", "Velocidade")}">${UI() === "pt" ? String(rate).replace(".", ",") : rate}x</button>
+        <button data-p="rate" class="pl-btn pl-rate" aria-label="${L("Speed", "Velocidade")}">${UI() === "en" || UI() === "sw" ? rate : String(rate).replace(".", ",")}x</button>
         <button data-p="toggle" class="pl-btn pl-main" aria-label="${playing ? L("Pause", "Pausar") : L("Play", "Continuar")}">${playing ? "❚❚" : "▶"}</button>
         <button data-p="close" class="pl-btn" aria-label="${L("Close", "Fechar")}">✕</button>`;
     }
@@ -723,9 +761,8 @@
   }
 
   // Referências lidas em voz alta de forma natural: "Salmos 23:1 a 6" passa a "Salmos 23, versículos 1 a 6".
-  const speakRef = (label) => UI() === "pt"
-    ? label.replace(/(\d+):(\d+)( a |, )/g, "$1, versículos $2$3").replace(/(\d+):(\d+)/g, "$1, versículo $2")
-    : label.replace(/(\d+):(\d+)( to |, )/g, "$1, verses $2$3").replace(/(\d+):(\d+)/g, "$1, verse $2");
+  // «João 3:16» lido em voz alta: «João 3, versículo 16»
+  const speakRef = (label) => label.replace(/(\d+):(\d+)/g, (_, c, v) => `${c}, ${L("verse", "versículo")} ${v}`);
 
   /* =========================================================
      Notificações
@@ -932,38 +969,62 @@
   const flag = (cc) => String.fromCodePoint(...[...cc.toUpperCase()].map((c) => 0x1f1a5 + c.charCodeAt(0)));
   const continentOf = (cc) => (CONTINENTS.find(([k]) => (W.regions[k] || []).includes(cc)) || [])[0];
   function setUI(ui) {
-    saveSettings({ ui });
-    document.documentElement.lang = ui === "pt" ? "pt" : "en";
-    Holidays.setCountry(settings().country, ui);
-    applyTabLabels();
+    return loadPack(ui).then(() => {
+      saveSettings({ ui, lang: LANG_OF[ui] });
+      applyDir();
+      syncHolidays();
+      applyTabLabels();
+    });
+  }
+  function applyDir() {
+    document.documentElement.lang = UI();
+    document.documentElement.dir = UI() === "ar" ? "rtl" : "ltr";
+  }
+  // Nomes dos feriados na língua do país quando a app está numa das línguas oficiais desse país
+  function syncHolidays() {
+    const cc = settings().country;
+    const official = (W.countries[cc] || []).filter((x) => x[0] === "*").map((x) => x.slice(1));
+    Holidays.setCountry(cc, UI(), official.includes(curLang()));
+  }
+  // Pacotes de língua (francês, espanhol, swahili, árabe): carregados só quando escolhidos
+  const packP = {};
+  function loadPack(u) {
+    if (u === "en" || u === "pt" || !LANG_OF[u] || (window.I18N && I18N[u] && I18N[u].stories)) return Promise.resolve();
+    if (!packP[u]) {
+      packP[u] = Promise.all(["", ".content", ".stories"].map((f) => new Promise((res, rej) => {
+        const s = document.createElement("script");
+        s.src = `js/i18n/${u}${f}.js`;
+        s.onload = res;
+        s.onerror = () => { s.remove(); rej(new Error("pack " + u + f)); };
+        document.head.appendChild(s);
+      }))).catch((e) => { delete packP[u]; throw e; });
+    }
+    return packP[u];
   }
   function uiPicker(onDone) {
     const bd = openModal(`
       <img class="about-logo" src="icons/icon-192.png" alt="">
       <h2 class="center" style="margin-top:0">Holy Word</h2>
-      <p class="center muted small">Choose the app language · Escolhe a língua da app</p>
-      <button class="lp-opt" data-u="en"><b>English</b><span>Main language</span></button>
-      <button class="lp-opt" data-u="pt"><b>Português</b><span>Língua alternativa</span></button>`, { onClose: () => { if (onDone) onDone(); } });
-    bd.addEventListener("click", (e) => {
+      <p class="center muted small">Choose a language · Escolhe uma língua</p>
+      <button class="lp-opt" data-u="en"><b>English</b><span>Continue in English</span></button>
+      <button class="lp-opt" data-u="pt"><b>Português</b><span>Continuar em Português</span></button>`, { onClose: () => { if (onDone) onDone(); } });
+    bd.addEventListener("click", async (e) => {
       const b = e.target.closest("[data-u]");
       if (!b) return;
-      setUI(b.dataset.u);
+      await setUI(b.dataset.u);
       store.set("ui.asked", true);
       closeModal(bd);
     });
   }
+  // Frase de cada língua, escrita na própria língua
+  const ALL_IN = { eng: "The whole app in English", por: "Toda a app em Português", fra: "Toute l'application en français", spa: "Toda la aplicación en español", swh: "Programu yote kwa Kiswahili", arb: "التطبيق كله باللغة العربية" };
   function langPicker(onDone, opts) {
     opts = opts || {};
     let cont = continentOf(settings().country) || "";
     let cc = settings().country || "";
     const bd = openModal(`<div id="lp"></div>`, { onClose: () => { if (!opts.done) { store.set("lang.asked", true); if (opts.onSkip) opts.onSkip(); } } });
     const box = $("#lp", bd);
-    const coverText = (id) => {
-      const i = langInfo(id);
-      if (!i.s) return i.alt ? L(`No digital Bible yet · you can use ${langName(i.alt)}`, `Ainda sem Bíblia digital · podes usar ${langName(i.alt)}`) : L("No digital Bible yet · stays in English", "Ainda sem Bíblia digital · fica em Português");
-      return i.c === "f" ? L("Complete Bible", "Bíblia completa") : i.c === "n" ? L("New Testament · the rest in English", "Novo Testamento · o resto em Português") : L("Some books · the rest in English", "Alguns livros · o resto em Português");
-    };
-    const langBtn = (id) => `<button class="lp-opt${curLang() === id ? " on" : ""}${langInfo(id).s ? "" : " off"}" data-l="${id}"><b>${esc(langLabel(id))}</b><span>${esc(coverText(id))}</span></button>`;
+    const langBtn = (id) => `<button class="lp-opt${curLang() === id ? " on" : ""}" data-l="${id}"${langInfo(id).r ? ' dir="rtl"' : ""}><b>${esc(langLabel(id))}</b><span>${esc(ALL_IN[id])}</span></button>`;
     function continents() {
       box.innerHTML = `
         <h2 class="center" style="margin-top:0">🌍 ${L("Where are you from?", "De onde és?")}</h2>
@@ -974,8 +1035,9 @@
     function countries() {
       const list = (W.regions[cont] || []).map((c) => [c, countryName(c)]).sort((a, b) => a[1].localeCompare(b[1], UI()));
       const row = ([c, n]) => `<button class="lp-cty${cc === c ? " on" : ""}" data-cc="${c}" data-n="${esc(n.toLowerCase())}"><span>${flag(c)}</span>${esc(n)}</button>`;
+      const [, en, pt] = CONTINENTS.find(([k]) => k === cont);
       box.innerHTML = `
-        <h2 class="center" style="margin-top:0">${L(...CONTINENTS.find(([k]) => k === cont).slice(1, 3))}</h2>
+        <h2 class="center" style="margin-top:0">${L(en, pt)}</h2>
         <input class="input" id="lp-q" type="search" placeholder="${L("Search country…", "Procurar país…")}" style="width:100%;margin:6px 0 10px" autocomplete="off">
         <div class="lp-list">${list.map(row).join("")}</div>
         <button class="btn btn-block" style="margin-top:12px" data-back="c">‹ ${L("Other region", "Outra região")}</button>`;
@@ -985,37 +1047,35 @@
       });
     }
     function langs() {
+      // Só as línguas em que a app inteira está traduzida
+      const SUP = Object.values(LANG_OF);
       const all = W.countries[cc] || [];
-      const main = all.filter((x) => x[0] === "*").map((x) => x.slice(1));
-      const local = all.filter((x) => x[0] !== "*");
-      const extra = ["eng", "por"].filter((x) => !main.includes(x) && !local.includes(x));
+      const main = all.filter((x) => x[0] === "*").map((x) => x.slice(1)).filter((x) => SUP.includes(x));
+      const local = all.filter((x) => x[0] !== "*" && SUP.includes(x));
+      const extra = SUP.filter((x) => !main.includes(x) && !local.includes(x));
       box.innerHTML = `
         <h2 class="center" style="margin-top:0">${flag(cc)} ${esc(countryName(cc))}</h2>
-        <p class="center muted small">${L("In which language do you want to read the Bible? You can change it any time in Settings.", "Em que língua queres ler a Bíblia? Podes mudar quando quiseres em Definições.")}</p>
-        <div class="testament" style="margin:8px 0 6px">${L("Main language of the country", "Língua principal do país")}</div>
-        ${main.map(langBtn).join("")}
+        <p class="center muted small">${L("Choose the language of the app. Everything will appear in it: menus, Bible, devotionals, stories and calendar.", "Escolhe a língua da app. Tudo vai aparecer nela: menus, Bíblia, devocionais, histórias e calendário.")}</p>
+        ${main.length ? `<div class="testament" style="margin:8px 0 6px">${L("Main language of the country", "Língua principal do país")}</div>${main.map(langBtn).join("")}` : ""}
         ${local.length ? `<div class="testament" style="margin:14px 0 6px">${L("Local languages", "Línguas locais")}</div>${local.map(langBtn).join("")}` : ""}
         <div class="testament" style="margin:14px 0 6px">${L("Other languages", "Outras línguas")}</div>
         ${extra.map(langBtn).join("")}
-        <button class="btn btn-block" style="margin-top:12px" data-back="k">‹ ${L("Other country", "Outro país")}</button>`;
+        <p class="center muted small" style="margin-top:12px">${L("More languages will be added as their translation is completed.", "Mais línguas serão acrescentadas à medida que a tradução ficar completa.")}</p>
+        <button class="btn btn-block" style="margin-top:8px" data-back="k">‹ ${L("Other country", "Outro país")}</button>`;
     }
     async function choose(id) {
-      const i = langInfo(id);
-      if (!i.s && i.alt) {
-        if (window.confirm(L(`There is no digital Bible in ${langName(id)} yet.\n\nWould you like to read in ${langName(i.alt)}, a closely related language? (Cancel = English)`,
-          `Ainda não existe Bíblia digital em ${langName(id)}.\n\nQueres ler em ${langName(i.alt)}, uma língua próxima? (Cancelar = Português)`))) id = i.alt;
-      }
-      saveSettings({ lang: id, country: cc });
-      Holidays.setCountry(cc, UI());
-      Holidays.ensure([new Date().getFullYear(), new Date().getFullYear() + 1]);
-      store.set("lang.asked", true);
       opts.done = true;
       closeModal(bd);
-      if (hasBible(id) && !(await isDownloaded(id))) loading(L(`Downloading the Bible in ${esc(langLabel(id))}…<br><span class="small">This only happens once. Afterwards it works offline.</span>`,
+      loading();
+      try { await setUI(UI_OF[id]); }
+      catch (e) { toast(L("Connect to the internet to download this language.", "Liga-te à internet para descarregar esta língua.")); route(); return; }
+      saveSettings({ country: cc });
+      store.set("lang.asked", true);
+      syncHolidays();
+      Holidays.ensure([new Date().getFullYear(), new Date().getFullYear() + 1]);
+      if (!(await isDownloaded(id))) loading(L(`Downloading the Bible in ${esc(langLabel(id))}…<br><span class="small">This only happens once. Afterwards it works offline.</span>`,
         `A descarregar a Bíblia em ${esc(langLabel(id))}…<br><span class="small">Só acontece uma vez. Depois funciona sem internet.</span>`));
       await loadBible().catch(() => {});
-      if (hasBible(id) && (LOCAL || id === baseLang())) toast(L(`Bible in ${langName(id)} ✓`, `Bíblia em ${langName(id)} ✓`));
-      else if (!hasBible(id)) toast(L(`${langName(id)}: no digital Bible yet. Reading in English.`, `${langName(id)}: ainda sem Bíblia digital. Fica em Português.`));
       reschedule();
       if (onDone) onDone(); else route();
     }
@@ -1027,7 +1087,7 @@
         cc = t.dataset.cc;
         if (opts.countryOnly) {
           saveSettings({ country: cc });
-          Holidays.setCountry(cc, UI());
+          syncHolidays();
           opts.done = true;
           closeModal(bd);
           Holidays.ensure([new Date().getFullYear(), new Date().getFullYear() + 1]).finally(() => { if (onDone) onDone(); else route(); });
@@ -1035,10 +1095,10 @@
         }
         langs();
       }
-      else if (t.dataset.l) choose(t.dataset.l);
+      else if (t.dataset.l) { choose(t.dataset.l); return; }
       else if (t.dataset.back === "c") continents();
       else if (t.dataset.back === "k") countries();
-      else if (t.hasAttribute("data-x")) closeModal(bd);
+      else if (t.hasAttribute("data-x")) { closeModal(bd); return; }
       bd.querySelector(".sheet").scrollTop = 0;
     });
     if (cc && opts.langs) langs(); else if (cont) countries(); else continents();
@@ -1073,7 +1133,7 @@
   function loading(msg) { view.innerHTML = `<div class="loading"><div class="spinner"></div><div class="center">${msg || L("Opening the Word…", "A abrir a Palavra…")}</div></div>`; }
   function loadError(e) {
     view.innerHTML = `<div class="empty"><div class="big">📖</div><p>${L("The Bible could not be loaded.", "Não foi possível carregar a Bíblia.")}</p>
-      <p class="small">${esc(e && e.message || "")}</p><button class="btn btn-gold" onclick="location.reload()">${L("Try again", "Tentar de novo")}</button></div>`;
+      <p class="small">${L("Connect to the internet once to download the Bible in this language. Afterwards it works offline.", "Liga-te à internet uma vez para descarregar a Bíblia nesta língua. Depois funciona sem internet.")}</p><button class="btn btn-gold" onclick="location.reload()">${L("Try again", "Tentar de novo")}</button></div>`;
   }
 
   // ---------- Hoje ----------
@@ -1226,14 +1286,14 @@
     const verses = getVerses({ book: b, chapter: c, ranges: null });
     const isLocal = chapterOf(b, c).local;
     const lang = curLang();
-    const par = isLocal && settings().parallel ? BASE[b][c - 1] || [] : null;
+    const par = null;
     const rtl = isLocal && langInfo().r;
     const m = marks();
     const prev = c > 1 ? [b, c - 1] : b > 0 ? [b - 1, CHAPTER_COUNTS[b - 1]] : null;
     const next = c < CHAPTER_COUNTS[b] ? [b, c + 1] : b < BOOKS.length - 1 ? [b + 1, 1] : null;
     const name = esc(langName(lang));
     const note = lang === baseLang() ? "" : isLocal
-      ? `<div class="lang-note">🌍 ${esc(langLabel(lang))} · <button class="linkish" data-act="toggle-parallel">${par ? L("Hide English", "Esconder Português") : L("Show English too", "Ver também em Português")}</button></div>`
+      ? ""
       : `<div class="lang-note warn">${hasBible(lang) && !localFailed
           ? L(`This book is not yet translated into ${name}. Showing English.`, `Este livro ainda não está traduzido em ${name}. A mostrar em Português.`)
           : localFailed ? L(`${name} could not be downloaded. Showing English.`, `Não foi possível descarregar ${name}. A mostrar em Português.`) + ` <button class="linkish" data-act="retry-lang">${L("Try again", "Tentar de novo")}</button>`
@@ -1422,7 +1482,7 @@
   // ---------- Histórias ----------
   const storiesRead = () => store.get("stories.read", {});
   const storyRefs = (s) => s.refs.map((r) => refLabel(r)).join(" · ");
-  const stx = (s) => (UI() === "en" && window.STORIES_EN && STORIES_EN[s.id]) || s;
+  const stx = (s) => (UI() === "en" ? window.STORIES_EN && STORIES_EN[s.id] : UI() !== "pt" ? (PACK().stories || {})[s.id] : null) || s;
   function viewStories() {
     const read = storiesRead();
     const n = STORIES.length;
@@ -1452,8 +1512,10 @@
     </div>`;
 
   // ---------- Cânticos ----------
-  const ctitle = (c) => (UI() === "en" && c.en ? c.en[0] : c.title);
-  const cintro = (c) => (UI() === "en" && c.en ? c.en[1] : c.intro);
+  const ctx = (c) => (UI() === "pt" ? null : UI() === "en" ? c.en : (PACK().canticles || {})[c.id]);
+  const ctitle = (c) => (ctx(c) || [c.title])[0];
+  const cintro = (c) => (ctx(c) || [0, c.intro])[1];
+  const ptitle = (p) => (UI() === "pt" ? p.title : UI() === "en" ? p.en : (PACK().psalms || {})[p.ref]) || p.title;
   function viewCanticles() {
     const card = (c) => `<a class="story-card" href="#/canticos/${c.id}">
         <span class="story-icon">${c.icon}</span>
@@ -1470,7 +1532,7 @@
       <div class="testament">${L("Psalms to sing", "Salmos para cantar")}</div>
       <section class="card" style="padding:6px 18px">
         ${PSALMS_SING.map((p) => { const r = parseRef(p.ref); return `<a class="row-link" href="${readerHref(r.book, r.chapter)}">
-          <span class="badge">${r.chapter}</span><span class="grow"><span class="t">${esc(UI() === "en" && p.en ? p.en : p.title)}</span><br><span class="s">${L("Psalm", "Salmo")} ${r.chapter}</span></span><span class="muted">›</span></a>`; }).join("")}
+          <span class="badge">${r.chapter}</span><span class="grow"><span class="t">${esc(ptitle(p))}</span><br><span class="s">${L("Psalm", "Salmo")} ${r.chapter}</span></span><span class="muted">›</span></a>`; }).join("")}
       </section>`;
   }
   function viewCanticle(id) {
@@ -1662,7 +1724,7 @@
       </div>`;
     const isStandalone = window.matchMedia("(display-mode: standalone)").matches || navigator.standalone;
     const cur = curLang();
-    const credit = cur !== baseLang() && hasBible(cur) ? sourceCredit(cur) : "";
+    const credit = "";
     const ctry = s.country ? `${flag(s.country)} ${esc(countryName(s.country))}` : L("No country chosen", "País não escolhido");
     view.innerHTML = `
       <header class="page-head"><div style="flex:1"><h1>${L("Settings", "Definições")}</h1><div class="sub">${L(`Make ${APP_NAME} yours`, `Personaliza o teu ${APP_NAME}`)}</div></div></header>
@@ -1674,15 +1736,7 @@
       </div>
 
       <div class="set-group">
-        <h3>${L("App language", "Língua da app")}</h3>
-        <div class="seg" style="margin:12px 16px 14px">
-          ${[["en", "English"], ["pt", "Português"]].map(([k, l]) => `<button class="${UI() === k ? "on" : ""}" data-act="pick-ui" data-v="${k}">${l}</button>`).join("")}
-        </div>
-        <div class="set-row"><div class="grow s">${L("Menus, devotionals, prayers and stories appear in this language.", "Menus, devocionais, orações e histórias aparecem nesta língua.")}</div></div>
-      </div>
-
-      <div class="set-group">
-        <h3>${L("Region and Bible language", "Região e língua da Bíblia")}</h3>
+        <h3>${L("Region and language", "Região e língua")}</h3>
         <div class="set-row">
           <div class="grow"><div class="t">${ctry}</div><div class="s">${L("Holidays in the calendar", "Feriados no calendário")}</div></div>
           <button class="btn" data-act="pick-country">${L("Change", "Mudar")}</button>
@@ -1691,11 +1745,7 @@
           <div class="grow"><div class="t">${esc(langLabel(cur))}</div><div class="s">${esc(bibleSub())}</div></div>
           <button class="btn btn-gold" data-act="pick-lang">${L("Change", "Mudar")}</button>
         </div>
-        ${cur !== baseLang() && hasBible(cur) ? `<div class="set-row">
-          <div class="grow"><div class="t">${L("Show English too", "Mostrar também em Português")}</div><div class="s">${L("Each verse with the English translation below.", "Cada versículo com a tradução portuguesa por baixo.")}</div></div>
-          <label class="switch"><input type="checkbox" id="set-parallel" ${s.parallel ? "checked" : ""} aria-label="${L("Show English too", "Mostrar também em Português")}"><span></span></label>
-        </div>` : ""}
-        <div class="set-row"><div class="grow s">${L("The Bible, the verse of the day, notifications, the widget and the canticles appear in the chosen language.", "A Bíblia, o versículo do dia, as notificações, o widget e os cânticos aparecem na língua escolhida.")}${credit ? `<br>${L("Text", "Texto")}: ${esc(credit)}.` : ""}</div></div>
+        <div class="set-row"><div class="grow s">${L("The whole app appears in the chosen language: menus, Bible, devotionals, stories, canticles, calendar and notifications.", "A app inteira aparece na língua escolhida: menus, Bíblia, devocionais, histórias, cânticos, calendário e notificações.")}</div></div>
       </div>
 
       <div class="set-group">
@@ -1747,25 +1797,21 @@
       <div class="set-group">
         <h3>${L("Install on your device", "Instalar no dispositivo")}</h3>
         <div class="set-row"><div class="grow s">
-          ${L(`<b>Android (Chrome):</b> menu ⋮ → “Install app” or “Add to Home screen”.<br>
-          <b>iPhone / iPad (Safari):</b> Share button → “Add to Home Screen”.<br>
-          <b>Computer (Chrome/Edge):</b> install icon in the address bar.`,
-          `<b>Android (Chrome):</b> menu ⋮ → «Instalar app» ou «Adicionar ao ecrã principal».<br>
-          <b>iPhone / iPad (Safari):</b> botão Partilhar → «Adicionar ao ecrã principal».<br>
-          <b>Computador (Chrome/Edge):</b> ícone de instalar na barra de endereço.`)}
+          <b>Android (Chrome):</b> ${L("menu ⋮ → “Install app” or “Add to Home screen”.", "menu ⋮ → «Instalar app» ou «Adicionar ao ecrã principal».")}<br>
+          <b>iPhone / iPad (Safari):</b> ${L("Share button → “Add to Home Screen”.", "botão Partilhar → «Adicionar ao ecrã principal».")}<br>
+          <b>${L("Computer", "Computador")} (Chrome/Edge):</b> ${L("install icon in the address bar.", "ícone de instalar na barra de endereço.")}
         </div></div>
       </div>` : ""}
 
       <div class="set-group" style="padding:18px 16px">
         <img class="about-logo" src="icons/icon-192.png" alt="${L("Icon of", "Ícone do")} ${APP_NAME}">
         <p class="center" style="margin:0;font-family:var(--serif);font-size:24px">${APP_NAME}</p>
-        <p class="center small muted" style="margin:4px 0 0">${L("Version", "Versão")} 1.4 · ${L("Bible text", "Texto bíblico")}: ${esc(baseCredit())}${credit ? " · " + esc(credit) : ""}<br>${L("Holidays: date.nager.at · Works offline. Your data stays on this device only.", "Feriados: date.nager.at · Funciona sem internet. Os teus dados ficam só neste dispositivo.")}</p>
+        <p class="center small muted" style="margin:4px 0 0">${L("Version", "Versão")} 1.5 · ${L("Bible text", "Texto bíblico")}: ${esc(baseCredit())}${credit ? " · " + esc(credit) : ""}<br>${L("Holidays: date.nager.at · Works offline. Your data stays on this device only.", "Feriados: date.nager.at · Funciona sem internet. Os teus dados ficam só neste dispositivo.")}</p>
         <p class="center small" style="margin:10px 0 0;font-family:var(--serif);font-style:italic">${L("“Your word is a lamp to my feet, and a light for my path.”<br>Psalm 119:105", "“Lâmpada para os meus pés é tua palavra, e luz para o meu caminho.”<br>Salmos 119:105")}</p>
       </div>`;
 
     $("#set-name").addEventListener("change", (e) => { saveSettings({ name: e.target.value.trim() }); reschedule(); toast(L("Name saved", "Nome guardado")); });
     $("#set-popup").addEventListener("change", (e) => saveSettings({ popup: e.target.checked }));
-    if ($("#set-parallel")) $("#set-parallel").addEventListener("change", (e) => saveSettings({ parallel: e.target.checked }));
     $("#set-font").addEventListener("input", (e) => { saveSettings({ fontSize: +e.target.value }); applyAppearance(); });
     view.querySelectorAll("[data-slot-time], [data-slot-on]").forEach((el) => el.addEventListener("change", async () => {
       const slots = settings().slots;
@@ -1865,7 +1911,7 @@
       const text = `${o.icon} ${clean(s.title)}\n📖 ${storyRefs(o)}\n\n${s.story.map(clean).join("\n\n")}\n\n✦ ${L("Lesson for today", "Lição para hoje")}\n${clean(s.lesson)}\n\n${L("Shared from the app", "Partilhado pela app")} ${APP_NAME}`;
       shareText(clean(s.title), text);
     },
-    async "popup-now"() { await loadBible(); showPopup(period()); },
+    async "popup-now"() { try { await loadBible(); } catch (e) { return; } showPopup(period()); },
     "listen-canticle"(el) {
       const c = CANTICLES.find((x) => x.id === el.dataset.id);
       if (!c) return;
@@ -1878,12 +1924,6 @@
     },
     "pick-lang"() { langPicker(null, { langs: true }); },
     "pick-country"() { langPicker(null, { countryOnly: true }); },
-    "pick-ui"(el) {
-      if (el.dataset.v === UI()) return;
-      setUI(el.dataset.v);
-      loadBible().catch(() => {}).then(() => { reschedule(); route(); });
-    },
-    "toggle-parallel"() { saveSettings({ parallel: !settings().parallel }); route(); },
     "retry-lang"() { retryLocal(); },
     theme(el) { saveSettings({ theme: el.dataset.v }); applyAppearance(); viewSettings(); }
   };
@@ -1955,22 +1995,23 @@
   // Definições da versão 1.3 (línguas de Moçambique com códigos curtos e província) → 1.4 (mundo inteiro)
   function migrateSettings() {
     const raw = store.get("settings");
-    if (!raw || raw.v === 4) return;
+    if (!raw || raw.v === 5) return;
     const map = { pt: "por", en: "eng", ts: "tso", sn: "sna", ny: "nya", sw: "swh", cco: "cce" };
-    const patch = { v: 4 };
-    if (!raw.ui) patch.ui = "pt"; // quem já usava a app, usava em Português
-    if (raw.lang) patch.lang = map[raw.lang] || raw.lang;
-    if (raw.region && !raw.country) patch.country = "MZ";
-    const s = saveSettings(patch);
-    delete s.region;
+    let ui = raw.ui || "pt"; // quem já usava a app antes da 1.4, usava em Português
+    const lang = map[raw.lang] || raw.lang;
+    // 1.5: a língua escolhida é a língua da app inteira (quando está traduzida)
+    if (UI_OF[lang]) ui = UI_OF[lang];
+    const s = saveSettings({ v: 5, ui, lang: LANG_OF[ui] || "eng", country: raw.country || (raw.region ? "MZ" : "") });
+    delete s.region; delete s.parallel;
     store.set("settings", s);
   }
 
-  function boot() {
+  async function boot() {
     migrateSettings();
-    document.documentElement.lang = UI() === "pt" ? "pt" : "en";
+    try { await loadPack(UI()); } catch (e) { saveSettings({ ui: "en", lang: "eng" }); }
+    applyDir();
     applyTabLabels();
-    Holidays.setCountry(settings().country, UI());
+    syncHolidays();
     const y = new Date().getFullYear();
     Holidays.ensure([y, y + 1]).then((changed) => { if (changed && currentRoute === "calendario") route(); }).catch(() => {});
     applyAppearance();

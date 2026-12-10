@@ -12,9 +12,27 @@
     [10, 4, "Dia da Paz e Reconciliação", "Peace and Reconciliation Day"],
     [12, 25, "Dia da Família", "Family Day"]
   ];
-  const LUSO = ["MZ", "BR", "PT", "AO", "CV", "GW", "ST", "TL"];
-  let country = "", lang = "en";
-  const T = (pt, en) => (lang === "pt" ? pt : en);
+  let country = "", lang = "en", useLocal = false;
+  // Inglês e português aqui; as outras línguas trazem a tradução em I18N[lang].hol (chave: nome inglês)
+  const dict = () => (window.I18N && window.I18N[lang] && window.I18N[lang].hol) || {};
+  const T = (pt, en) => (lang === "pt" ? pt : lang === "en" ? en : dict()[en] || en);
+  const HOL_PT = {
+    "New Year's Day": "Dia de Ano Novo", "Good Friday": "Sexta-feira Santa", "Easter Sunday": "Domingo de Páscoa", "Easter Monday": "Segunda-feira de Páscoa",
+    "Maundy Thursday": "Quinta-feira Santa", "Holy Saturday": "Sábado Santo", "Labour Day": "Dia do Trabalhador", "Labor Day": "Dia do Trabalhador",
+    "Workers' Day": "Dia do Trabalhador", "International Workers' Day": "Dia Internacional dos Trabalhadores", "May Day": "Dia do Trabalhador",
+    "Ascension Day": "Ascensão do Senhor", "Whit Sunday": "Pentecostes", "Pentecost": "Pentecostes", "Whit Monday": "Segunda-feira de Pentecostes",
+    "Corpus Christi": "Corpo de Deus", "Assumption Day": "Assunção de Nossa Senhora", "Assumption of Mary": "Assunção de Nossa Senhora",
+    "All Saints' Day": "Dia de Todos os Santos", "All Souls' Day": "Dia de Finados", "Immaculate Conception": "Imaculada Conceição",
+    "Christmas Eve": "Véspera de Natal", "Christmas Day": "Dia de Natal", "St. Stephen's Day": "Dia de Santo Estêvão", "Boxing Day": "Dia de Santo Estêvão",
+    "New Year's Eve": "Véspera de Ano Novo", "Epiphany": "Epifania", "Independence Day": "Dia da Independência", "National Day": "Dia Nacional",
+    "Republic Day": "Dia da República", "Constitution Day": "Dia da Constituição", "Victory Day": "Dia da Vitória", "Women's Day": "Dia da Mulher",
+    "International Women's Day": "Dia Internacional da Mulher", "Youth Day": "Dia da Juventude", "Heroes' Day": "Dia dos Heróis", "Martyrs' Day": "Dia dos Mártires",
+    "Children's Day": "Dia da Criança", "Unity Day": "Dia da Unidade", "Liberation Day": "Dia da Libertação", "Revolution Day": "Dia da Revolução",
+    "Armistice Day": "Dia do Armistício", "Day of Goodwill": "Dia da Boa Vontade", "Family Day": "Dia da Família", "Africa Day": "Dia de África",
+    "Eid al-Fitr": "Fim do Ramadão (Eid al-Fitr)", "Eid al-Adha": "Festa do Sacrifício (Eid al-Adha)", "Thanksgiving Day": "Dia de Ação de Graças"
+  };
+  // Nome de um feriado que vem da internet (em inglês) na língua da app; se não houver tradução, um nome genérico
+  const holName = (en) => (lang === "en" ? en : (lang === "pt" ? HOL_PT[en] : dict()[en]) || T("Feriado nacional", "Public holiday"));
 
   function easter(y) {
     const a = y % 19, b = Math.floor(y / 100), c = y % 100, d = Math.floor(b / 4), e = b % 4;
@@ -70,7 +88,7 @@
       list.push({ date: new Date(y, 10, 10), name: T("Dia da Cidade de Maputo", "Maputo City Day"), type: "local" });
     } else if (country) {
       for (const h of remote(y) || []) {
-        const name = lang === "pt" && LUSO.includes(country) ? h.l : h.n;
+        const name = useLocal && h.l && (h.l !== h.n || lang === "en") ? h.l : holName(h.n); // nome local só quando está mesmo na língua da app
         list.push({ date: parse(h.d), name, type: h.g ? "national" : "local" });
       }
     }
@@ -103,7 +121,7 @@
 
   window.Holidays = {
     easter, forYear, key, ensure,
-    setCountry(cc, l) { if (cc !== country || l !== lang) { country = cc || ""; lang = l || "en"; cache = {}; } },
+    setCountry(cc, l, local) { if (cc !== country || l !== lang || !!local !== useLocal) { country = cc || ""; lang = l || "en"; useLocal = !!local; cache = {}; } },
     country: () => country,
     // true quando o país escolhido não tem lista de feriados disponível (ou ainda não foi descarregada)
     unavailable(y) { return !!country && country !== "MZ" && (!remote(y) || !remote(y).length); },

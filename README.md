@@ -11,18 +11,18 @@
 
 A personal Bible app for the whole world: **good morning, good afternoon and good night** messages with verses, a **daily devotional** (passage, clear explanation and prayer), **35 complete Bible stories**, **canticles**, the **whole Bible offline in your language** and a **calendar with your country's holidays**.
 
-The app is in **English** by default, with **Português** as an option (Settings → App language).
+The **whole app** speaks one language, from corner to corner, with no mixing: menus, Bible, devotionals, prayers, greetings, stories, canticles, calendar and notifications. Available now: **English, Português, Français, Español, Kiswahili and العربية** (right to left).
 
 ## Regions and languages
 
 When you open the app you choose:
-1. the app language (English or Português);
+1. English or Português to start;
 2. your **region** (Africa, Americas, Asia, Europe, Oceania) and your **country** (248 countries and territories);
-3. the **language of the Bible**: the country's main language(s), its local languages, or English/Portuguese.
+3. the **language**: the country's main language, its local languages, or another language. From then on the whole app is in that language.
 
-The Bible, the verse of the day, notifications, the widget and the canticles then appear in that language. Devotionals, prayers and stories follow the app language. The chosen Bible is downloaded once and stays on the device, so it works offline. Books that do not exist yet in a language are shown in the app language. You can show English (or Portuguese) under each verse.
+Only languages whose translation is complete are listed. Local languages (for example Tsonga, Makhuwa or Shona) will be added as soon as the whole app is translated into them. The chosen Bible is downloaded once and stays on the device, so it works offline.
 
-Languages with no digital Bible yet are still listed; when a close language exists the app suggests it (for example Ronga → Tsonga).
+Translations live in `www/js/i18n/` (one pack per language: interface, content and stories).
 
 **Sources**
 - Countries and languages per country: [Unicode CLDR](https://cldr.unicode.org) and ISO 639-3, generated into `www/js/world.js`.
@@ -39,7 +39,7 @@ Languages with no digital Bible yet are still listed; when a close language exis
 | **Stories** | **Stories** and **Canticles**: 35 stories from Creation to Paul with a lesson for today and the full Bible text; 19 canticles of the Bible and 16 Psalms to sing, with audio |
 | **Plan** | Bible in a year (about 3 chapters a day) with progress |
 | **Calendar** | Your country's public holidays, Christian dates and the devotional of each day |
-| **Settings** | App language, country, Bible language, English underneath, 3 notification times, verse window, test notification, theme, text size |
+| **Settings** | Region and language, 3 notification times, verse window, test notification, theme, text size |
 
 **Also:** 🔊 listen to chapters, devotionals and stories (pause, 3 speeds) · 🙏 prayer journal · 🖼 verse image for WhatsApp status · 📱 "Verse of the day" home screen widget (Android).
 
@@ -89,6 +89,7 @@ www/                   the app (HTML/CSS/JS, no build step)
   js/world.js          regions, countries, languages and the source of each Bible
   js/content*.js       devotionals and greetings (Portuguese and English)
   js/stories*.js       Bible stories (Portuguese and English)
+  js/i18n/             French, Spanish, Swahili and Arabic packs (interface, devotionals, stories)
   js/canticles.js      canticles and Psalms to sing
   js/holidays.js       holidays per country and Christian dates
   js/app.js            interface, reader, stories, plan, calendar, notifications
@@ -103,4 +104,4 @@ Free licence texts in `bibles/` (eBible.org): World English Bible (public domain
 
 ---
 
-**Português:** a app abre em inglês e pode mudar-se para Português em *Settings → App language*. Ao entrar escolhes a região, o país e a língua da Bíblia (principal ou local); o calendário mostra os feriados desse país.
+**Português:** ao entrar escolhes Inglês ou Português, depois a região, o país e a língua. A partir daí a app inteira fica nessa língua, sem mistura: menus, Bíblia, devocionais, histórias, cânticos, calendário e notificações. Línguas disponíveis: English, Português, Français, Español, Kiswahili e العربية. As línguas locais aparecem assim que a tradução completa estiver pronta.
