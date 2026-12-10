@@ -1,8 +1,9 @@
 // Service worker do Holy Word: funciona offline e mostra as mensagens diárias em segundo plano (quando o navegador permite).
-const VERSION = "holyword-v3";
+const VERSION = "holyword-v4";
+const BIBLE_CACHE = "holyword-bibles";
 const SHELL = [
   "./", "index.html", "styles.css", "manifest.webmanifest",
-  "js/books.js", "js/holidays.js", "js/content.js", "js/stories.js", "js/app.js",
+  "js/books.js", "js/holidays.js", "js/content.js", "js/stories.js", "js/languages.js", "js/canticles.js", "js/app.js",
   "data/bible.json",
   "icons/icon-192.png", "icons/icon-512.png", "icons/badge-96.png", "icons/favicon-64.png", "icons/apple-touch-icon.png"
 ];
@@ -15,7 +16,7 @@ self.addEventListener("install", (e) => {
 
 self.addEventListener("activate", (e) => {
   e.waitUntil((async () => {
-    for (const k of await caches.keys()) if (k !== VERSION && k !== STATE_CACHE) await caches.delete(k);
+    for (const k of await caches.keys()) if (k !== VERSION && k !== STATE_CACHE && k !== BIBLE_CACHE) await caches.delete(k);
     await self.clients.claim();
   })());
 });

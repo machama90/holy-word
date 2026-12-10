@@ -1,10 +1,10 @@
 {
   "name": "holy-word",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "private": true,
   "description": "Holy Word: versículos diários, devocionais, histórias bíblicas, Bíblia completa e calendário de Moçambique.",
   "scripts": {
-    "check": "node --check www/js/app.js && node --check www/js/content.js && node --check www/js/stories.js && node --check www/js/holidays.js && node --check www/js/books.js && node --check www/sw.js",
+    "check": "node --check www/js/app.js && node --check www/js/content.js && node --check www/js/stories.js && node --check www/js/languages.js && node --check www/js/canticles.js && node --check www/js/holidays.js && node --check www/js/books.js && node --check www/sw.js",
     "prepare-web": "node -e \"require('fs').copyFileSync('node_modules/@capacitor/core/dist/capacitor.js','www/capacitor.js')\"",
     "android:add": "cap add android",
     "android:assets": "capacitor-assets generate --android --iconBackgroundColor \"#0B1236\" --iconBackgroundColorDark \"#0B1236\" --splashBackgroundColor \"#0B1236\" --splashBackgroundColorDark \"#0B1236\"",

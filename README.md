@@ -16,12 +16,13 @@ App bíblica pessoal: mensagens de **bom dia, boa tarde e boa noite** com versí
 |---|---|
 | **Hoje** | Saudação de acordo com a hora e com o teu nome; versículo do momento; devocional do dia com explicação e oração; navegar entre dias; partilhar e guardar; leitura do plano; Provérbio do dia; próximo feriado; dias seguidos 🔥 |
 | **Bíblia** | 66 livros (Almeida Corrigida Fiel), offline; continuar onde paraste; tamanho de letra; tocar num versículo para guardar, marcar, copiar ou partilhar; pesquisa; favoritos |
-| **Histórias** | 35 histórias (21 do Antigo e 14 do Novo Testamento), da Criação a Paulo: narração completa, lição para hoje, texto bíblico integral, marcar como lida, partilhar |
+| **Histórias** | Separadores **Histórias** e **Cânticos**. 35 histórias (21 do Antigo e 14 do Novo Testamento), da Criação a Paulo: narração completa, lição para hoje, texto bíblico integral, marcar como lida, partilhar. 19 cânticos da Bíblia (Moisés, Ana, Débora, Maria, Zacarias, Simeão, Apocalipse...) e 16 Salmos para cantar, na língua escolhida, com áudio |
 | **Plano** | Bíblia num ano (cerca de 3 capítulos por dia) com progresso |
 | **Calendário** | Feriados nacionais de Moçambique (com a regra de domingo para segunda), datas cristãs calculadas e o devocional de cada dia |
-| **Definições** | Horários das 3 notificações, janela de versículo ao abrir, testar notificação, tema, tamanho da letra |
+| **Definições** | Região e língua da Bíblia, Português ao lado, horários das 3 notificações, janela de versículo ao abrir, testar notificação, tema, tamanho da letra |
 
 **Também inclui:**
+- 🌍 **Bíblia na tua língua.** Ao entrar, escolhes a província e depois a língua: Português (principal) ou uma língua local. A Bíblia, o versículo do dia, as notificações, o widget e os cânticos passam para essa língua. Podes mudar em Definições e ver o Português por baixo de cada versículo.
 - 🔊 **Ouvir em áudio** os capítulos da Bíblia, o devocional e as histórias, com pausa e 3 velocidades. Usa a voz portuguesa do telemóvel.
 - 🙏 **Diário de oração**, acessível pela aba Hoje: pedidos em oração e respondidos, com o testemunho de como Deus respondeu.
 - 🖼 **Imagem do versículo** para o estado do WhatsApp (vertical ou quadrada). Encontra-se na aba Hoje e ao tocar em qualquer versículo.
@@ -69,6 +70,9 @@ www/                 a app (HTML/CSS/JS, sem dependências)
   data/bible.json    Bíblia completa (Almeida Corrigida Fiel)
   js/content.js      devocionais e mensagens de manhã, tarde e noite
   js/stories.js      histórias bíblicas completas
+  js/canticles.js    cânticos da Bíblia e Salmos para cantar
+  js/languages.js    províncias, línguas e origem de cada Bíblia
+bibles/              Bíblias em línguas locais (descarregadas pela app quando escolhidas)
   js/holidays.js     feriados de Moçambique e datas cristãs
   js/app.js          interface, leitor, histórias, plano, calendário, notificações
 assets/              ícone e ecrã de abertura (para o APK)
@@ -80,3 +84,26 @@ scripts/             instala o widget e as permissões no projeto Android
 Para acrescentar histórias, adiciona entradas a `STORIES` em `www/js/stories.js` (id, título, ícone, referências, resumo, parágrafos e lição). O texto bíblico integral é lido automaticamente das referências.
 
 Texto bíblico ACF (Sociedade Bíblica Trinitariana do Brasil), de github.com/thiagobodruk/biblia, para uso pessoal.
+
+## Línguas da Bíblia
+
+| Província | Línguas e Bíblia disponível |
+|---|---|
+| Maputo Cidade e Província | Xichangana (completa); Xironga (ainda sem Bíblia digital, sugere Xichangana) |
+| Gaza | Xichangana (completa); Cicopi (ainda sem Bíblia digital) |
+| Inhambane | Gitonga, Cicopi (ainda sem Bíblia digital); Xitswa (sugere Xichangana) |
+| Sofala | Cisena (completa); Cindau (completa) |
+| Manica | Cimanyika/Shona (completa); Cindau; Cisena |
+| Tete | Cinyanja (completa); Cinyungwe (sugere Cinyanja); Cisena |
+| Zambézia | Elomwe (Novo Testamento); Cisena; Echuwabo (ainda sem Bíblia digital) |
+| Nampula | Emakhuwa (completa) |
+| Cabo Delgado | Emakhuwa-Meetto, Shimakonde, Kimwani (Novo Testamento); Kiswahili (completa) |
+| Niassa | Ciyao (Novo Testamento); Cinyanja; Emakhuwa |
+| Fora de Moçambique | English (completa); Kiswahili |
+
+A Bíblia na língua local é descarregada uma vez, quando a escolhes, e fica guardada no telemóvel para funcionar sem internet. Os livros que ainda não existem nessa língua aparecem em Português.
+
+- `bibles/*.json`: textos com licença livre, do [eBible.org](https://ebible.org): World English Bible (domínio público); Biblica Open Chichewa, Shona e Swahili (CC BY-SA 4.0); Makhuwa-Meetto e Yao (The Word for the World, CC BY / CC BY-SA 4.0); Makonde e Mwani (Pioneer Bible Translators e Wycliffe, CC BY-NC-ND, texto não alterado).
+- Xichangana, Cisena, Cindau, Elomwe e Emakhuwa não estão neste repositório: a app lê-os no próprio telemóvel a partir de [Beblia/Holy-Bible-XML-Format](https://github.com/Beblia/Holy-Bible-XML-Format). Os direitos pertencem às respetivas sociedades bíblicas.
+
+Para acrescentar uma língua, edita `www/js/languages.js`.
