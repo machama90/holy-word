@@ -11,7 +11,7 @@
 
 A personal Bible app for the whole world: **good morning, good afternoon and good night** messages with verses, a **daily devotional** (passage, clear explanation and prayer), **35 complete Bible stories**, **canticles**, the **whole Bible offline in your language** and a **calendar with your country's holidays**.
 
-The **whole app** speaks one language, from corner to corner, with no mixing: menus, Bible, devotionals, prayers, greetings, stories, canticles, calendar and notifications. Available now: **English, Português, Français, Español, Kiswahili, العربية (right to left), Русский, 中文, Xitsonga, isiZulu, Deutsch, Bahasa Indonesia, Türkçe, हिन्दी, 日本語, 한국어, chiShona, Chichewa, Yorùbá and Hausa**.
+The **whole app** speaks one language, from corner to corner, with no mixing: menus, Bible, devotionals, prayers, greetings, stories, canticles, calendar and notifications. Available now: **English, Português, Français, Español, Kiswahili, العربية (right to left), Русский, 中文, Xitsonga, isiZulu, Deutsch, Bahasa Indonesia, Türkçe, हिन्दी, 日本語, 한국어, chiShona, Chichewa, Yorùbá, Hausa, አማርኛ and Emakhuwa**.
 
 ## Regions and languages
 
@@ -89,7 +89,7 @@ www/                   the app (HTML/CSS/JS, no build step)
   js/world.js          regions, countries, languages and the source of each Bible
   js/content*.js       devotionals and greetings (Portuguese and English)
   js/stories*.js       Bible stories (Portuguese and English)
-  js/i18n/             French, Spanish, Swahili, Arabic, Russian, Chinese, Tsonga, Zulu, German, Indonesian, Turkish, Hindi, Japanese, Korean, Shona, Chichewa, Yoruba and Hausa packs (interface, devotionals, stories)
+  js/i18n/             French, Spanish, Swahili, Arabic, Russian, Chinese, Tsonga, Zulu, German, Indonesian, Turkish, Hindi, Japanese, Korean, Shona, Chichewa, Yoruba, Hausa, Amharic and Makhuwa packs (interface, devotionals, stories)
   js/canticles.js      canticles and Psalms to sing
   js/holidays.js       holidays per country and Christian dates
   js/app.js            interface, reader, stories, plan, calendar, notifications
@@ -104,4 +104,4 @@ Free licence texts in `bibles/` (eBible.org): World English Bible (public domain
 
 ---
 
-**Português:** ao entrar escolhes Inglês ou Português, depois a região, o país e a língua. A partir daí a app inteira fica nessa língua, sem mistura: menus, Bíblia, devocionais, histórias, cânticos, calendário e notificações. Línguas disponíveis: English, Português, Français, Español, Kiswahili, العربية, Русский, 中文, Xitsonga, isiZulu, Deutsch, Bahasa Indonesia, Türkçe, हिन्दी, 日本語, 한국어, chiShona, Chichewa, Yorùbá e Hausa. As línguas locais aparecem assim que a tradução completa estiver pronta.
+**Português:** ao entrar escolhes Inglês ou Português, depois a região, o país e a língua. A partir daí a app inteira fica nessa língua, sem mistura: menus, Bíblia, devocionais, histórias, cânticos, calendário e notificações. Línguas disponíveis: English, Português, Français, Español, Kiswahili, العربية, Русский, 中文, Xitsonga, isiZulu, Deutsch, Bahasa Indonesia, Türkçe, हिन्दी, 日本語, 한국어, chiShona, Chichewa, Yorùbá, Hausa, አማርኛ e Emakhuwa. As línguas locais aparecem assim que a tradução completa estiver pronta.
