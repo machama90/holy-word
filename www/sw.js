@@ -1,5 +1,5 @@
 // Service worker do Holy Word: funciona offline e mostra as mensagens diárias em segundo plano (quando o navegador permite).
-const VERSION = "holyword-v11";
+const VERSION = "holyword-v12";
 const BIBLE_CACHE = "holyword-bibles";
 const SHELL = [
   "./", "index.html", "styles.css", "manifest.webmanifest",
@@ -15,6 +15,8 @@ const SHELL = [
   "js/i18n/ko.js", "js/i18n/ko.content.js", "js/i18n/ko.stories.js",
   "js/i18n/sn.js", "js/i18n/sn.content.js", "js/i18n/sn.stories.js",
   "js/i18n/ny.js", "js/i18n/ny.content.js", "js/i18n/ny.stories.js",
+  "js/i18n/yo.js", "js/i18n/yo.content.js", "js/i18n/yo.stories.js",
+  "js/i18n/ha.js", "js/i18n/ha.content.js", "js/i18n/ha.stories.js",
   "data/bible-en.json",
   "icons/icon-192.png", "icons/icon-512.png", "icons/badge-96.png", "icons/favicon-64.png", "icons/apple-touch-icon.png"
 ];

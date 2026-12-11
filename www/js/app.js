@@ -11,7 +11,7 @@
   const APP_NAME = "Holy Word";
   // Língua da app: a mesma em todo o lado (interface, devocionais, histórias, cânticos, Bíblia, calendário).
   // Inglês e português estão no código; as outras línguas vêm de js/i18n/<código>*.js.
-  const LANG_OF = { en: "eng", pt: "por", fr: "fra", es: "spa", sw: "swh", ar: "arb", ru: "rus", zh: "cmn", ts: "tso", zu: "zul", de: "deu", id: "ind", tr: "tur", hi: "hin", ja: "jpn", ko: "kor", sn: "sna", ny: "nya" };
+  const LANG_OF = { en: "eng", pt: "por", fr: "fra", es: "spa", sw: "swh", ar: "arb", ru: "rus", zh: "cmn", ts: "tso", zu: "zul", de: "deu", id: "ind", tr: "tur", hi: "hin", ja: "jpn", ko: "kor", sn: "sna", ny: "nya", yo: "yor", ha: "hau" };
   const UI_OF = Object.fromEntries(Object.entries(LANG_OF).map(([u, l]) => [l, u]));
   const UI = () => (LANG_OF[settings().ui] ? settings().ui : "en");
   const PACK = () => (window.I18N && window.I18N[UI()]) || {};
@@ -1047,7 +1047,7 @@
     });
   }
   // Frase de cada língua, escrita na própria língua
-  const ALL_IN = { eng: "The whole app in English", por: "Toda a app em Português", fra: "Toute l'application en français", spa: "Toda la aplicación en español", swh: "Programu yote kwa Kiswahili", arb: "التطبيق كله باللغة العربية", rus: "Всё приложение на русском", cmn: "整个应用使用中文", tso: "App hinkwayo hi Xitsonga", zul: "Yonke i-app ngesiZulu", deu: "Die ganze App auf Deutsch", ind: "Seluruh aplikasi dalam bahasa Indonesia", tur: "Uygulamanın tamamı Türkçe", hin: "पूरा ऐप हिन्दी में", jpn: "アプリ全体を日本語で", kor: "앱 전체를 한국어로", sna: "App yose muchiShona", nya: "App yonse m'Chichewa" };
+  const ALL_IN = { eng: "The whole app in English", por: "Toda a app em Português", fra: "Toute l'application en français", spa: "Toda la aplicación en español", swh: "Programu yote kwa Kiswahili", arb: "التطبيق كله باللغة العربية", rus: "Всё приложение на русском", cmn: "整个应用使用中文", tso: "App hinkwayo hi Xitsonga", zul: "Yonke i-app ngesiZulu", deu: "Die ganze App auf Deutsch", ind: "Seluruh aplikasi dalam bahasa Indonesia", tur: "Uygulamanın tamamı Türkçe", hin: "पूरा ऐप हिन्दी में", jpn: "アプリ全体を日本語で", kor: "앱 전체를 한국어로", sna: "App yose muchiShona", nya: "App yonse m'Chichewa", yor: "Gbogbo app ní èdè Yorùbá", hau: "Dukkan app da Hausa" };
   function langPicker(onDone, opts) {
     opts = opts || {};
     let cont = continentOf(settings().country) || "";
