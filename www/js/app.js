@@ -1912,7 +1912,7 @@
       const b = +el.dataset.b, c = +el.dataset.c;
       const text = getVerses({ book: b, chapter: c, ranges: null }).map((v) => v.text).join(" ");
       const local = chapterOf(b, c).local, nm = local ? readerBookName(b) : bookName(b);
-      Player.start(`${nm} ${c}`, `${nm}, ${local ? "" : L("chapter ", "capítulo ")}${c}. ${text}`, local ? langTag() : baseTag());
+      Player.start(`${nm} ${c}`, `${nm}, ${local ? "" : L("chapter ", "capítulo ")}${c}. ${text}`, local ? langTag() : undefined);
     },
     "listen-devo"(el) {
       const dev = devotionalFor(parseDay(el.dataset.day) || new Date());
@@ -1946,7 +1946,7 @@
       const c = CANTICLES.find((x) => x.id === el.dataset.id);
       if (!c) return;
       const r = parseRef(c.ref);
-      Player.start(ctitle(c), getVerses(r).map((v) => v.text).join(" "), chapterOf(r.book, r.chapter).local ? langTag() : baseTag());
+      Player.start(ctitle(c), getVerses(r).map((v) => v.text).join(" "), chapterOf(r.book, r.chapter).local ? langTag() : undefined);
     },
     "share-canticle"(el) {
       const c = CANTICLES.find((x) => x.id === el.dataset.id);
